@@ -1,0 +1,90 @@
+"""One validator round: generate base models, disguise them, plant one error in each.
+
+Every miner gets the same tasks in a round, so scores are comparable and opening many
+UIDs buys no easier draws. Agents run in the validator's sandbox, so sharing the same
+task does not let miners copy each other's answers.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import shutil
+from dataclasses import asdict, dataclass
+
+from .disguise import disguise
+from .models import GENERATORS
+from .mutate import ALL_OPS, Mutation, plant
+from . import linter
+
+
+@dataclass
+class Task:
+    task_id: str
+    model: str
+    clean: str
+    mutant: str
+    mutation: dict
+    disguise: dict
+
+
+def round_seed(block_hash: str, corpus_commit: str = "tickmark-pool-v0", salt: str = "") -> int:
+    """Seed from the block hash. Without a salt every validator builds the same round; with a
+    private salt (env TICKMARK_VALIDATOR_SALT) each validator's tasks are its own, so a miner
+    cannot precompute them from the public chain. Honest validators still agree, because they
+    measure the same skill on equally hard tasks."""
+    return int(hashlib.sha256(f"{block_hash}:{corpus_commit}:{salt}".encode()).hexdigest()[:15], 16)
+
+
+def make_round(seed: int, n_tasks: int, workdir: str, models: list[str] | None = None,
+               ops: list[str] | None = None, use_disguise: bool = True, hard: bool = True,
+               pool: list[str] | None = None, pool_share: float = 0.5) -> list[Task]:
+    """hard=True keeps only errors the free linter misses: the subnet pays for intelligence,
+    so tasks a rule engine solves would only waste miners' and validators' compute."""
+    os.makedirs(workdir, exist_ok=True)
+    rng = random.Random(seed)
+    models = models or sorted(GENERATORS)
+    tasks: list[Task] = []
+    attempts = 0
+    while len(tasks) < n_tasks and attempts < n_tasks * 5:
+        attempts += 1
+        i = len(tasks)
+        base = os.path.join(workdir, f"t{i}_base.xlsx")
+        clean = os.path.join(workdir, f"t{i}_clean.xlsx")
+        mutant = os.path.join(workdir, f"t{i}_mutant.xlsx")
+        if pool and rng.random() < pool_share:            # private pack / real-world corpus
+            src = rng.choice(pool)
+            name = "pool:" + hashlib.sha256(os.path.basename(src).encode()).hexdigest()[:8]
+            shutil.copy(src, base)
+        else:
+            name = rng.choice(models)
+            GENERATORS[name](random.Random(rng.randrange(1 << 31)), base)
+        if use_disguise:
+            info = disguise(base, clean, rng)
+        else:
+            shutil.copy(base, clean)
+            info = {}
+        m: Mutation | None = None
+        op = rng.choice(ops or ALL_OPS)      # balance error types across the round
+        for _ in range(8):
+            m = plant(clean, mutant, rng, ops=[op])
+            if m is None or not hard or not _linter_catches_any(clean, mutant, m.cells or [m.cell]):
+                break
+            m = None
+        if m is None:
+            continue
+        tasks.append(Task(f"t{i}", name, clean, mutant, m.as_dict(), info))
+    with open(os.path.join(workdir, "answer_key.json"), "w", encoding="utf8") as f:
+        json.dump([asdict(t) for t in tasks], f, indent=1, default=str)
+    return tasks
+
+
+def _linter_catches(clean: str, mutant: str, cell: str) -> bool:
+    on_clean = {f["cell"] for f in linter.audit(clean)}
+    return any(f["cell"] == cell and cell not in on_clean for f in linter.audit(mutant))
+
+
+def _linter_catches_any(clean: str, mutant: str, cells: list[str]) -> bool:
+    on_clean = {f["cell"] for f in linter.audit(clean)}
+    return any(f["cell"] in cells and f["cell"] not in on_clean for f in linter.audit(mutant))

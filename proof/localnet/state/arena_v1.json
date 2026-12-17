@@ -1,0 +1,31 @@
+{
+ "champion_uid": 2,
+ "champion_sha": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+ "evaluated": {
+  "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a": {
+   "uid": 2,
+   "score": 0.5,
+   "block": 2856,
+   "round": 2
+  },
+  "78756cabab5459bb2c54d42a9003df9def2aa0c77ba998eb2557562397981974": {
+   "uid": 3,
+   "score": 0.16666666666666666,
+   "block": 2877,
+   "round": 1
+  },
+  "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057": {
+   "uid": 4,
+   "score": 0.0,
+   "block": 2895,
+   "round": 1
+  },
+  "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf": {
+   "uid": 5,
+   "score": 0.0,
+   "block": 2925,
+   "round": 1
+  }
+ },
+ "round": 2
+}

@@ -1,0 +1,12 @@
+.venv/
+.scratch/
+__pycache__/
+*.pyc
+.pytest_cache/
+private/
+.env
+.agents_cache/
+state/
+logs/*.out
+demo/out/
+!proof/localnet/state/

@@ -1,0 +1,315 @@
+{
+ "version": 1,
+ "netuid": 7,
+ "round_block": 3000,
+ "block_hash": "0xf9ceea4939499129d66c7b6e0e5d34215a5acb40092304d9d8697579e626f764",
+ "answer_digest": "eacd5358570ade5f58b24292d6ce132926485fecf051868925dedaed0eda789b",
+ "answer_nonce": "8ac183b9b11548675e6a81722a7d1c13",
+ "answer_commitment": "tm-answers:3000:eacd5358570ade5f58b24292d6ce132926485fecf051868925dedaed0eda789b",
+ "answer_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x2698ce6c53f1e6660538e542b32d55e5a2672631103ff30594376064818691fa",
+  "extrinsic_id": "3178-0002",
+  "explorer_url": null,
+  "error_code": null
+ },
+ "answer_key": [
+  {
+   "id": "t0",
+   "op": "input_unit_slip",
+   "cells": [
+    "Assumptions!E6"
+   ],
+   "impact": 11.791772355,
+   "mutant_sha256": "76bbbea4c95c241adc4cde41213dab8d2c3371449ee0773b0493c2eb402919f2",
+   "clean_sha256": "906e8d731cd6a59b2ea774076d89768df5d6bd1cf852b372eddf9f09b0442185"
+  },
+  {
+   "id": "t1",
+   "op": "input_unit_slip",
+   "cells": [
+    "FY Model!C11"
+   ],
+   "impact": 154.742668495,
+   "mutant_sha256": "a11eedbf84b162b47259c02c9bd4d009e97136f5e250df6ba74f9e4d28a28c91",
+   "clean_sha256": "ff5976549767ea8623e24807f0a12f48c527f45e202ea5a5422287af86711ac8"
+  },
+  {
+   "id": "t2",
+   "op": "shift_reference",
+   "cells": [
+    "Model!D27"
+   ],
+   "impact": 0.058776853,
+   "mutant_sha256": "734d7702633bb57f793600060268310afb1ed1bcfd817b0ea7d34d487d47a269",
+   "clean_sha256": "5fab66d2319eca0179fc7ee8dd5c8a368215a1dc9622e675266e7cc2d16ee1c1"
+  },
+  {
+   "id": "t3",
+   "op": "stale_hardcode",
+   "cells": [
+    "Drivers!D19"
+   ],
+   "impact": 0.221147567,
+   "mutant_sha256": "e578ca6e67e277287090fb4ace18e11e1bdc0f0bd2f3f57f411c1d26f9f875e6",
+   "clean_sha256": "05363691a42e329784817f67af27359c9149342b5af86d2fe274480a8e616586"
+  },
+  {
+   "id": "t4",
+   "op": "sign_flip",
+   "cells": [
+    "Base Case!F9"
+   ],
+   "impact": 565.283697286,
+   "mutant_sha256": "c53b7295b88a697c1ac456dbf0edd8cfcd9882efbe75515ec53f3e725f6e5276",
+   "clean_sha256": "56f73bf69d3d62183d0d415465c9016ea4d09dd355fa585a1856fffea4124301"
+  },
+  {
+   "id": "t5",
+   "op": "filled_shift_reference",
+   "cells": [
+    "Assumptions!E4",
+    "Assumptions!E5",
+    "Assumptions!E6",
+    "Assumptions!E7",
+    "Assumptions!E8",
+    "Assumptions!E9",
+    "Assumptions!E10",
+    "Assumptions!E11",
+    "Assumptions!E12",
+    "Assumptions!E13",
+    "Assumptions!E14",
+    "Assumptions!E15",
+    "Assumptions!E16",
+    "Assumptions!E17",
+    "Assumptions!E18",
+    "Assumptions!E19",
+    "Assumptions!E20",
+    "Assumptions!E21",
+    "Assumptions!E22",
+    "Assumptions!E23"
+   ],
+   "impact": 1.0,
+   "mutant_sha256": "a930bb09c8b91eaba66e029e94bf1e5e1f6373b04cc230eed5fa064cfa9ae946",
+   "clean_sha256": "e1464140e7706cee42f076c857d5ad48768a6f645f065b5e2c84a746fc9672e7"
+  }
+ ],
+ "classes": [
+  "input",
+  "input",
+  "reference",
+  "input",
+  "logic",
+  "filled"
+ ],
+ "state_before": {
+  "champion_uid": null,
+  "champion_sha": null,
+  "evaluated": {},
+  "round": 0
+ },
+ "lineup": [
+  {
+   "uid": 2,
+   "sha256": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+   "commit_block": 2856,
+   "role": "challenger"
+  },
+  {
+   "uid": 3,
+   "sha256": "78756cabab5459bb2c54d42a9003df9def2aa0c77ba998eb2557562397981974",
+   "commit_block": 2877,
+   "role": "challenger"
+  },
+  {
+   "uid": 4,
+   "sha256": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+   "commit_block": 2895,
+   "role": "challenger"
+  },
+  {
+   "uid": 5,
+   "sha256": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf",
+   "commit_block": 2925,
+   "role": "challenger"
+  }
+ ],
+ "current": {
+  "2": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+  "3": "78756cabab5459bb2c54d42a9003df9def2aa0c77ba998eb2557562397981974",
+  "4": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+  "5": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf"
+ },
+ "per_task": {
+  "linter": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "2": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "3": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "4": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "5": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "decision": {
+  "round": 1,
+  "champion": 2,
+  "dethroned": true,
+  "champion_lost": false,
+  "paid_share": 0.333333,
+  "burned_share": 0.666667,
+  "reasons": {
+   "2": "takes the crown"
+  }
+ },
+ "uids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "weights": {
+  "0": 0.6666666666666667,
+  "2": 0.2333333333333333,
+  "3": 0.1
+ },
+ "weights_u16": {
+  "0": 65535,
+  "2": 22937,
+  "3": 9830
+ },
+ "weights_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x5b3c503501a26496c310623c5807340ba864c1a258745096bf7d671700983bdd",
+  "extrinsic_id": "3239-0002",
+  "explorer_url": null,
+  "error_code": null
+ }
+}

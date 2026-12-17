@@ -1,0 +1,145 @@
+{
+ "block": 4360,
+ "neurons": [
+  {
+   "uid": 0,
+   "hotkey": "5FNQApcz5CVd4NA3ipHTSCbYLmpTmJDSvyZQp61pYUMhKyQ5",
+   "coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "1.795444295\u03b7",
+   "validator_permit": true,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 1,
+   "hotkey": "5DJADnNGLJDieZmJRaeTnGW8whcM3GoF6bXUFrjoBf2r7Ytp",
+   "coldkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "6.120714198\u03b7",
+   "validator_permit": true,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 2,
+   "hotkey": "5CDAJRBQKfowdJoVZ84pHLryWr774FTFvcAHntuzpWMfPT3s",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.198721983\u03b7",
+   "validator_permit": true,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 3,
+   "hotkey": "5DJS3DAV82moFnFB6X8m2xEp4RqUh5AgtjBZ4BRnQAJKRxkP",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.085165281\u03b7",
+   "validator_permit": true,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 4,
+   "hotkey": "5DFcoTcwakdJLTj4PknRDmAvAKTU4JNY8awDzqBgSq6mdFYo",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.000000000\u03b7",
+   "validator_permit": false,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 5,
+   "hotkey": "5E7ZK5FT9QwdZo1LNUdaUpUCjPmQM6QSaeFBeQhuAW4UKDu4",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.000000000\u03b7",
+   "validator_permit": false,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 6,
+   "hotkey": "5FeuRq4SZQj9u7f7Vd5bLiCy1hxPUE7pJ5vePAnND3aQxsqz",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.000000000\u03b7",
+   "validator_permit": false,
+   "consensus": 0.0,
+   "trust": 0.0
+  },
+  {
+   "uid": 7,
+   "hotkey": "5CJp96cd2nUGVcLRReNPy8eR2xN8zSrBcPT8D7xbLM3Ji7gq",
+   "coldkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "stake": null,
+   "incentive": 0.0,
+   "dividends": 0.0,
+   "emission": "0.000000000\u03b7",
+   "validator_permit": false,
+   "consensus": 0.0,
+   "trust": 0.0
+  }
+ ],
+ "weights": {
+  "1": {
+   "2": 0.7000032044092671,
+   "3": 0.29999679559073283
+  }
+ },
+ "commitments": {
+  "1": {
+   "status": "plain",
+   "block": 3515,
+   "reveal_round": null,
+   "value": "tm-answers:3360:df6708cc9faf2ad33c7875146e3156a06d528ccdb6814757ca4dd23fd31152c4"
+  },
+  "2": {
+   "status": "plain",
+   "block": 2856,
+   "reveal_round": null,
+   "value": "gents/rules_plus_agent.py#f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a"
+  },
+  "3": {
+   "status": "plain",
+   "block": 2877,
+   "reveal_round": null,
+   "value": "/agents/tickmark_agent.py#78756cabab5459bb2c54d42a9003df9def2aa0c77ba998eb2557562397981974"
+  },
+  "4": {
+   "status": "plain",
+   "block": 2895,
+   "reveal_round": null,
+   "value": "rk/agents/linter_agent.py#debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057"
+  },
+  "5": {
+   "status": "plain",
+   "block": 2925,
+   "reveal_round": null,
+   "value": "ts/attacks/random_flag.py#b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf"
+  },
+  "6": {
+   "status": "plain",
+   "block": 2990,
+   "reveal_round": null,
+   "value": "ocalnet_agents/m5_copy.py#c5d5320bc7d7e946318603c22dd2160a22ab8111fb6f4f925ea1725a21032623"
+  }
+ }
+}

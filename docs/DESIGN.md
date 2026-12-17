@@ -1,0 +1,216 @@
+# Tickmark subnet design
+
+**One sentence:** given a financial model, can the miner point to the cell whose error
+changes the bottom line, and give a fix that keeps the model right under any assumptions?
+
+The validator controls the truth because it planted the error. Nothing is judged by an
+LLM, so nothing can be prompt-injected.
+
+## 1. Incentive mechanism (30%)
+
+### A round
+
+1. **Task Bank.** Generators build realistic models (DCF, loan schedule, VaR, cash plan,
+   portfolio) with random size, layout and numbers, mixed with a validator's **private
+   pack** or a real-world corpus (`tickmark/corpus.py`: a workbook joins only if it
+   recalculates). A per-validator **secret salt** (`round_seed(..., salt)`) means no miner
+   can precompute a round from the public chain. *Roadmap:* LLM-generated model structures.
+2. **Disguise.** Sheets renamed, labels swapped for synonyms, each sheet offset, money
+   inputs rescaled, and **blank rows and columns inserted between blocks** with every
+   reference rewritten, accepted only if every copied run stays intact (so the disguise adds
+   no linter tells). Logic unchanged; tested on all five generators.
+3. **Plant one error.** Operators: `range_truncation`, `sign_flip`, `shift_reference`,
+   `wrong_aggregate`, `stale_hardcode`, and **filled** variants where the whole column is
+   wrong, which is the London Whale pattern and invisible to consistency checks;
+   `filled_lost_anchor` (forgot the `$` when filling down) and `input_unit_slip` (typed
+   8 for 8%). A mistyped input stays mistyped in every scenario.
+4. **Observable Gate.** Keep a mutant only if it moves a bottom-line output in at least
+   one of 12 input scenarios.
+5. **Linter Gate.** Keep it only if our free Excel-style linter misses it. Tasks a rule
+   engine can solve would waste everyone's compute.
+6. **Clean Twin.** The unmodified copy goes through the same writer and normalizer, so the
+   two files differ **only** at the planted cells: no timestamps, zip order or metadata
+   tells. Tested in `tests/test_mechanism.py`.
+
+### Agents, not endpoints
+
+Miners commit a hash of their agent code on-chain. The validator runs the agent in a
+sandbox on **one file at a time**: it never sees a mutant next to its twin, so it cannot
+diff them. Its only network is the **LLM Proxy** (`tickmark/llm_proxy.py`): the agent
+gets a one-time token, never the validator's key, with a 12k-token budget per run,
+revoked when the run ends. The proxy's ledger is the validator's cost record.
+
+### Scoring (`tickmark/score.py`)
+
+| Rule | What it stops |
+|---|---|
+| **Clean Twin differential:** a flag counts only if it is on the mutant and not on the twin | flag-everything |
+| **Chance correction:** location earns only what beats a random flag | guessing on large column errors |
+| 0.25 penalty per wrong flag | spraying guesses |
+| **Proof-of-Fix:** the fix is applied (filled down the run for column errors) and the model must match the clean one in 20 random input scenarios | typing the right number back in |
+| **Materiality Weighting:** weight = 0.25 + 0.75 × min(1, impact / 5%) | effort on errors nobody pays to find |
+| **Linter Floor:** score = miner minus linter | paying for what a script does |
+
+A located error without a fix earns half. A verified fix earns the rest.
+
+### Champion–Challenger (`tickmark/arena.py`)
+
+- An agent is identified by the sha256 of its code. Unchanged code is not re-run.
+- Each round the champion and up to **8** new challengers run on the same fresh tasks.
+- A challenger is crowned only if it beats the champion by **5% + 0.01**: the next
+  champion must beat the current one.
+- **Copy Guard:** code token similarity ≥ 0.92 to an earlier commit is ignored; the
+  earliest commit wins.
+- **Tail gate:** the challenger must also be within 0.05 of the champion on every error
+  class (reference, logic, input, filled/whole-column) that has at least 2 tasks in the
+  round, so it cannot win by trading the hard, expensive errors for easy ones.
+- **No rent:** the champion re-runs every round on fresh tasks. If it no longer beats the
+  linter, the crown is vacated.
+- **Burn:** only skill above the linter is paid. Paid share = min(1, champion score / 0.5);
+  the rest goes to the owner's UID 0 and is burned. If nobody beats the linter, everything is
+  burned. Of the paid share the champion gets **70%**; the rest is shared
+  ∝ (score × 0.97^age)³ among other agents that beat the floor, where age is rounds since
+  the agent last ran, so old scores fade.
+- The decision is a pure function (`arena.settle`). Each round the validator publishes a
+  receipt, and `python -m tickmark verify` re-runs `settle` on it and diffs the result with
+  the u16 vector that was sent.
+
+### Commitments that cannot be gamed
+
+- **Answer key first.** Before any agent runs, the validator commits
+  `tm-answers:<round block>:sha256(answer key + nonce)` from its hotkey. The answer key lists
+  every planted cell plus the sha256 of each mutant and clean workbook. The nonce is published
+  in the receipt afterwards, so a validator cannot move an error after seeing the outputs.
+- **Sealed agents.** `miner_commit --seal-minutes N` encrypts the `URL#sha256` commitment to a
+  drand round N minutes ahead (`set_commitment` with a TimelockEncrypted field). The chain
+  decrypts it itself; until then nobody can fetch or tune against the agent. A sealed agent
+  counts from the block it opens at.
+
+### Attacks we ran (local simulation, 16 tasks, seed 21)
+
+| Agent | Found | Verified fix | Score |
+|---|---|---|---|
+| Linter (Excel-style rules) | 0 | 0 | 0.000 |
+| Rules + finance knowledge (no LLM) | 7 | 7 | 0.450 |
+| Reference agent, rules only (no LLM key yet) | 7 | 7 | 0.450 |
+| Attack: flag first cells | 0 | 0 | 0.000 |
+| Attack: random flags | 9 (1 exact by luck, 54 wrong) | 0 | 0.000 |
+| Attack: file forensics | 0 | 0 | 0.000 |
+| LLM miner | [TBD] | [TBD] | [TBD] |
+
+### Ablation (`sim/ablation.py`, details in ABLATION.md)
+
+With every defence on, a round where only cheaters compete pays them 12% and burns the rest.
+Without the burn they get 100%; without disguise 42%; without the copy guard 37%; without the
+false-flag penalty 20%. The linter floor, Proof-of-Fix, chance correction and the clean twin
+show no measurable effect against these attacks, and ABLATION.md says why for each.
+
+### Real-error scorecard (Enron Errors Corpus)
+
+36 real errors that Enron staff found in their own spreadsheets, identified through the
+company's emails (Schmitz & Jannach, VL/HCC 2016; fault annotations from
+[TU Graz](https://spreadsheets.sai.tugraz.at/?p=343)). 26 workbooks carry machine-readable
+fault locations. Run with `python sim/real_errors.py --convert` (needs LibreOffice to read
+the legacy .xls files). Location only: the corpus has no corrected workbooks, so no Proof-of-Fix.
+
+| Agent | Exact fault in top 1 | Exact fault in top 5 |
+|---|---|---|
+| Linter (free, Excel-style rules) | 4 / 26 | 9 / 26 |
+| Rules + finance knowledge | 4 / 26 | 9 / 26 |
+| Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
+| Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
+| LLM-based agents | [TBD] | [TBD] |
+
+What this says: on real errors, hand-written rules add nothing over a free linter; both find
+about a third. The other two thirds (wrong calculations, ranges that silently skip rows) need
+judgment. That gap is what the subnet pays miners to close, and this table is how we'll
+show whether they do. The data stays private (it contains Enron business content); only these
+aggregates are published.
+
+## 2. Technical execution (25%)
+
+- Pure Python, headless: `openpyxl` to read and write, `formulas` to recalculate. No
+  Excel or LibreOffice needed by validators.
+- Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
+  model.
+- Deterministic: tasks derive from a seed; the same seed gives the same round.
+- Tests (`tests/`, 42 passing) assert the claims above: twins differ only at planted
+  cells; the London Whale column error halves VaR and the linter misses it; a typed-in
+  number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
+  scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
+  a 3% better challenger and loses it to a clearly better one; the proxy hides the key and
+  enforces the budget; the audit report says the London Whale VaR doubles once fixed.
+- Local chain (2026-12-17, `proof/localnet/`): a real Subtensor node (Docker localnet).
+  - The run:
+    - The owner created a subnet.
+    - A validator on a separate coldkey from six miners registered and staked.
+    - The miners committed agents.
+    - The validator ran two rounds, committing the answer digest before each one, and set weights.
+  - The weight row read back from the chain equals the receipt's u16 vector exactly.
+  - The next epoch paid the two honest agents 0.70 / 0.30 and the four cheaters 0.
+  - `tickmark verify` passes on both receipts.
+  - The run found a real bug. Commitments over 128 bytes, i.e. every pinned GitHub URL, came
+    back as `bigraw:…` and would all have been rejected. It is fixed and covered by a test.
+  - Not proven there: the drand timelock reveal and commit-reveal weights. The public localnet
+    image is runtime spec 424 and testnet is 508.
+- Testnet: [TBD: NetUID, `set_weights` extrinsic, metagraph and logs].
+
+## 3. Market relevance (15%)
+
+Panko finds errors in about 84–88% of audited spreadsheets; the London Whale VaR error
+preceded ~$6.2B of losses. On SpreadsheetBench 2, LLM debugging accuracy is ~12%. Buyers
+already pay for spreadsheet review: model audit firms, FP&A teams, lenders. See
+[PROBLEM.md](PROBLEM.md) and [BUSINESS.md](BUSINESS.md).
+
+## 4. Bittensor fit (10%)
+
+Against Const's six filters
+([TAO Daily](https://taodaily.io/putting-bittensors-top-10-subnets-through-consts-6-filter-test)):
+
+1. **A commodity outsiders pay for:** a located, verified spreadsheet error.
+2. **Productive miners:** the only way to score is to find and fix errors; attacks score zero.
+3. **Real intelligence:** only linter-invisible errors are kept.
+4. **Memorization fails:** every task is new, disguised and seeded.
+5. **Not a ponzi:** value (a better auditing agent, open source) exists before emissions.
+6. **AI-native:** replace the agent with a script and it earns zero, by construction.
+
+**Why decentralized:** a benchmark that never saturates, because the task bank is
+infinite; a champion that is always the best agent anyone has built so far; and no single
+vendor's model auditing its own output.
+
+Works under Yuma and Null consensus. With per-validator salts, honest validators see
+different tasks and converge statistically; under Null the single validator decides.
+
+## 5. Scalability & economics (10%)
+
+- Validator cost per round is bounded by champion–challenger. Example:
+  12 tasks × 9 agents × 2 twins × 12k tokens × $0.30 per M tokens ≈ **$0.78**
+  (`cost_per_round()`).
+- Inference spend flows to Chutes (SN64): another subnet's revenue.
+- Product revenue buys back alpha, giving net TAO inflow under Taoflow
+  ([FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)).
+
+## 6. Go-to-market (10%)
+
+`python -m tickmark audit file.xlsx --html report.html` runs the champion agent locally, applies each
+suggested fix and reports how much it moves the bottom line. The file stays on the user's
+machine except for the LLM call; a local LLM is an option, and Targon TEE confidential
+mode is on the roadmap. Details in [BUSINESS.md](BUSINESS.md).
+
+## Current scope vs roadmap
+
+| Done | In progress | Roadmap |
+|---|---|---|
+| Generators, disguise with blank-line insertion, 10 operators, gates, Clean Twin, scoring, Proof-of-Fix, materiality, champion–challenger, Copy Guard, LLM proxy, private pool + salt, reference agent with self-check, audit CLI + HTML report, London Whale demo, attack agents, tests | Testnet run (local chain run done), LLM miner numbers (real and planted errors) | Excel add-in, Targon TEE mode, LLM-generated model structures, multilingual workbooks |
+
+## Mainnet blockers (honest list)
+
+- The task bank must be private to validators. The generators in this repo are examples.
+- Blank-line insertion and rescaling make cell-by-cell alignment with a public base
+  workbook harder, not impossible (template diffing still hits 5 of 30 disguised tasks);
+  the real defence is that mainnet base models come from private packs.
+- The sandbox is a subprocess locally; validators must run it in a container with no
+  network except the LLM proxy.
+- Workbooks using functions the `formulas` library doesn't support are skipped.
+- Real-error scorecard: so far no agent beats the free linter on real Enron errors (9 of 26
+  each, without an LLM). An LLM-based champion has to change that before mainnet.
