@@ -91,13 +91,15 @@ def main():
     if a.convert:
         convert(os.path.join(a.data, "spreadsheets"), a.xlsx)
 
-    names = a.agents or [n for n in AGENTS] + (["llm"] if os.environ.get("TICKMARK_LLM_KEY") else [])
+    from tickmark.llm_proxy import LLMProxy, llm_configured
+    names = a.agents or [n for n in AGENTS] + (["llm"] if llm_configured() else [])
     proxy = None
-    if "llm" in names or os.environ.get("TICKMARK_LLM_KEY"):
+    if "llm" in names or llm_configured():
         AGENTS["llm"] = "agents/llm_agent.py"
-        from tickmark.llm_proxy import LLMProxy
-        proxy = LLMProxy(os.environ["TICKMARK_LLM_URL"], os.environ["TICKMARK_LLM_KEY"],
-                         os.environ.get("TICKMARK_LLM_MODEL", ""), budget=40_000).__enter__()
+        proxy = LLMProxy.from_env(budget=40_000)
+        if proxy is None:
+            raise SystemExit("the llm agent needs an LLM: fill in .env (see .env.example)")
+        proxy.__enter__()
 
     cases = []
     for prop in sorted(glob.glob(os.path.join(a.data, "configuration_files", "*.properties"))):

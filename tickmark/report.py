@@ -139,10 +139,10 @@ def main(argv=None):
         return verify_main(args.receipt)
     t0 = time.time()
     proxy = None
-    if os.environ.get("TICKMARK_LLM_KEY") and os.environ.get("TICKMARK_LLM_URL"):
-        from .llm_proxy import LLMProxy
-        proxy = LLMProxy(os.environ["TICKMARK_LLM_URL"], os.environ["TICKMARK_LLM_KEY"],
-                         os.environ.get("TICKMARK_LLM_MODEL", ""), budget=50_000).__enter__()
+    from .llm_proxy import LLMProxy
+    proxy = LLMProxy.from_env(budget=50_000)
+    if proxy is not None:
+        proxy.__enter__()
     findings, err = run_agent(args.agent, args.workbook, args.k, timeout=600, proxy=proxy)
     if err:
         print(f"[agent] {err}", file=sys.stderr)

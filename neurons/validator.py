@@ -57,14 +57,18 @@ def round_block_for(head: int, interval: int) -> int:
 
 def llm_proxy_from_env():
     """Hook for the validator-side LLM proxy (tickmark.llm_proxy). Agents never see the real key:
-    each sandboxed run gets a one-time, budgeted token for a local proxy instead. Enabled only when
-    TICKMARK_LLM_UPSTREAM_URL and TICKMARK_LLM_UPSTREAM_KEY are set; otherwise agents get no LLM."""
+    each sandboxed run gets a one-time, budgeted token for a local proxy instead. Configured from
+    .env or the environment: TICKMARK_LLM_PROVIDER=anthropic with ANTHROPIC_API_KEY (Claude), or
+    TICKMARK_LLM_UPSTREAM_URL / TICKMARK_LLM_UPSTREAM_KEY for an OpenAI-compatible endpoint.
+    Otherwise agents get no LLM."""
+    from tickmark.llm_proxy import DEFAULT_BUDGET, LLMProxy, provider
+    budget = int(os.environ.get("TICKMARK_LLM_BUDGET", DEFAULT_BUDGET))
+    if provider() == "anthropic":
+        return LLMProxy.from_env(budget=budget)
     url, key = os.environ.get("TICKMARK_LLM_UPSTREAM_URL"), os.environ.get("TICKMARK_LLM_UPSTREAM_KEY")
     if not (url and key):
         return nullcontext(None)
-    from tickmark.llm_proxy import DEFAULT_BUDGET, LLMProxy
-    return LLMProxy(url, key, os.environ.get("TICKMARK_LLM_MODEL", ""),
-                    budget=int(os.environ.get("TICKMARK_LLM_BUDGET", DEFAULT_BUDGET)))
+    return LLMProxy(url, key, os.environ.get("TICKMARK_LLM_MODEL", ""), budget=budget)
 
 
 def collect_agents(snap, round_block: int, cache_dir: str, allow_file: bool = False):

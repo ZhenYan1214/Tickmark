@@ -48,7 +48,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, ".scratch", "round"))
     a = ap.parse_args()
 
-    names = a.agents or [n for n in AGENTS if n != "llm" or os.environ.get("TICKMARK_LLM_KEY")]
+    from tickmark.llm_proxy import LLMProxy, llm_configured
+    names = a.agents or [n for n in AGENTS if n != "llm" or llm_configured()]
     if "linter" not in names:
         names.insert(0, "linter")
     t0 = time.time()
@@ -67,9 +68,10 @@ def main():
     # The LLM agent never sees the real key: it gets a one-time token for a local proxy.
     proxy = None
     if "llm" in names:
-        from tickmark.llm_proxy import LLMProxy
-        proxy = LLMProxy(os.environ["TICKMARK_LLM_URL"], os.environ["TICKMARK_LLM_KEY"],
-                         os.environ.get("TICKMARK_LLM_MODEL", "gpt-4o-mini")).__enter__()
+        proxy = LLMProxy.from_env()
+        if proxy is None:
+            raise SystemExit("the llm agent needs an LLM: fill in .env (see .env.example)")
+        proxy.__enter__()
 
     def run(name, path):
         return run_agent(os.path.join(ROOT, AGENTS[name]), path, proxy=proxy if name == "llm" else None)

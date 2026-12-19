@@ -204,3 +204,50 @@ def test_reference_agent_runs_alone_from_the_validator_cache(tmp_path):
         a, err_a = run_agent(os.path.join(AG, "tickmark_agent.py"), t.mutant)
         b, err_b = run_agent(str(lonely), t.mutant)
         assert not err_b and a == b
+
+
+def test_claude_upstream_keeps_the_agent_protocol_and_hides_the_key(monkeypatch, tmp_path):
+    """The proxy forwards to Claude with the Anthropic SDK but still answers agents in chat format,
+    and .env values never reach the sandboxed agent (only a fixed whitelist of variables does)."""
+    import types
+    import anthropic
+    from tickmark import llm_proxy, sandbox
+
+    sent = {}
+
+    class FakeMessages:
+        def create(self, **kw):
+            sent.update(kw)
+            return types.SimpleNamespace(
+                model=kw["model"], stop_reason="end_turn",
+                content=[types.SimpleNamespace(type="thinking", thinking=""),
+                         types.SimpleNamespace(type="text", text='[{"cell": "A1"}]')],
+                usage=types.SimpleNamespace(input_tokens=40, output_tokens=60))
+
+    class FakeClient:
+        def __init__(self, *a, **k):
+            self.beta = types.SimpleNamespace(messages=FakeMessages())
+
+    monkeypatch.setattr(anthropic, "Anthropic", FakeClient)
+    env = tmp_path / ".env"
+    env.write_text("TICKMARK_LLM_PROVIDER=anthropic\nANTHROPIC_API_KEY=sk-ant-SECRET\n", encoding="utf8")
+    for k in ("TICKMARK_LLM_PROVIDER", "ANTHROPIC_API_KEY", "TICKMARK_LLM_MODEL", "TICKMARK_LLM_URL",
+              "TICKMARK_LLM_EFFORT"):
+        monkeypatch.setenv(k, "")          # registers the original state, restored after the test
+        monkeypatch.delenv(k)
+    monkeypatch.setattr(llm_proxy, "ROOT", str(tmp_path))
+    assert llm_proxy.provider() == "anthropic"
+
+    px = llm_proxy.LLMProxy.from_env(budget=20_000)
+    tok = px.issue()
+    code, out = px.handle(tok, json.dumps({"messages": [{"role": "system", "content": "be brief"},
+                                                        {"role": "user", "content": "find it"}],
+                                           "temperature": 0, "max_tokens": 1200}).encode())
+    assert code == 200
+    assert out["choices"][0]["message"]["content"] == '[{"cell": "A1"}]'
+    assert px.budget - px.tokens[tok] == 100                     # charged from real usage
+    assert sent["model"] == "claude-opus-5-5" and sent["system"] == "be brief"
+    assert sent["messages"] == [{"role": "user", "content": "find it"}]
+    assert "temperature" not in sent and sent["max_tokens"] >= 8000   # room for thinking
+    assert sent["fallbacks"] == "default"
+    assert "ANTHROPIC_API_KEY" not in sandbox.PASS_ENV
