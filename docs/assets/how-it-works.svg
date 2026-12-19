@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="330" rx="18" fill="#0b1220"/>
+
+  <g font-size="16" fill="#94a3b8">
+    <!-- card 1 -->
+    <rect x="40" y="40" width="270" height="250" rx="14" fill="#111c2e" stroke="#1f3350"/>
+    <circle cx="76" cy="80" r="18" fill="#10b981"/><text x="76" y="86" text-anchor="middle" font-size="17" font-weight="700" fill="#06261d">1</text>
+    <text x="106" y="87" font-size="22" font-weight="700" fill="#f1f5f9">Validator</text>
+    <text x="62" y="136">Plants one error in a</text>
+    <text x="62" y="160">real financial model</text>
+    <text x="62" y="196">Keeps an untouched twin</text>
+    <text x="62" y="232">Commits the answer hash</text>
+    <text x="62" y="256">on chain before the round</text>
+
+    <!-- card 2 -->
+    <rect x="363" y="40" width="270" height="250" rx="14" fill="#111c2e" stroke="#1f3350"/>
+    <circle cx="399" cy="80" r="18" fill="#10b981"/><text x="399" y="86" text-anchor="middle" font-size="17" font-weight="700" fill="#06261d">2</text>
+    <text x="429" y="87" font-size="22" font-weight="700" fill="#f1f5f9">Miner agents</text>
+    <text x="385" y="136">Committed agent code runs</text>
+    <text x="385" y="160">sandboxed, one file at a time</text>
+    <text x="385" y="196">Names the faulty cell</text>
+    <text x="385" y="232">Proposes a fix</text>
+
+    <!-- card 3 -->
+    <rect x="686" y="40" width="270" height="250" rx="14" fill="#111c2e" stroke="#1f3350"/>
+    <circle cx="722" cy="80" r="18" fill="#10b981"/><text x="722" y="86" text-anchor="middle" font-size="17" font-weight="700" fill="#06261d">3</text>
+    <text x="752" y="87" font-size="22" font-weight="700" fill="#f1f5f9">Scoring</text>
+    <text x="708" y="136">The fix must hold across</text>
+    <text x="708" y="160">20 recalculated scenarios</text>
+    <text x="708" y="196">Only the margin over a</text>
+    <text x="708" y="220">free linter counts</text>
+    <text x="708" y="256">Weighted by money moved</text>
+
+    <!-- card 4 -->
+    <rect x="1009" y="40" width="231" height="250" rx="14" fill="#111c2e" stroke="#1f3350"/>
+    <circle cx="1045" cy="80" r="18" fill="#10b981"/><text x="1045" y="86" text-anchor="middle" font-size="17" font-weight="700" fill="#06261d">4</text>
+    <text x="1075" y="87" font-size="22" font-weight="700" fill="#f1f5f9">Weights</text>
+    <text x="1031" y="136">Champion takes 70%</text>
+    <text x="1031" y="172">Unearned emission</text>
+    <text x="1031" y="196">is burned</text>
+    <text x="1031" y="232">A receipt lets anyone</text>
+    <text x="1031" y="256">re-derive the weights</text>
+  </g>
+
+  <g stroke="#10b981" stroke-width="2.5" marker-end="url(#arrow)">
+    <line x1="314" y1="165" x2="357" y2="165"/>
+    <line x1="637" y1="165" x2="680" y2="165"/>
+    <line x1="960" y1="165" x2="1003" y2="165"/>
+  </g>
+</svg>

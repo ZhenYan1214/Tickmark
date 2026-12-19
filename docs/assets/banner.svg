@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#11263d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
+
+  <!-- logo + wordmark -->
+  <rect x="80" y="122" width="76" height="76" rx="18" fill="#10b981"/>
+  <path d="M100 162 L113 175 L137 146" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="180" y="184" font-size="66" font-weight="700" fill="#f8fafc" letter-spacing="-1">Tickmark</text>
+  <text x="82" y="252" font-size="25" fill="#e2e8f0">Find the spreadsheet error that moves the money.</text>
+  <text x="82" y="292" font-size="18" fill="#94a3b8">A Bittensor subnet · Proof-of-Fix · paid only above a free linter</text>
+
+  <!-- formula bar -->
+  <g font-family="SFMono-Regular, Consolas, Menlo, monospace">
+    <rect x="700" y="52" width="500" height="38" rx="6" fill="#0f1a2b" stroke="#24364f"/>
+    <text x="716" y="77" font-size="16" fill="#64748b" font-style="italic">fx</text>
+    <text x="748" y="77" font-size="17" fill="#fca5a5">=(B7-B6)/SUM(B6,B7)</text>
+  </g>
+
+  <!-- grid -->
+  <g font-size="15">
+    <rect x="700" y="104" width="500" height="236" fill="#0f1a2b" stroke="#24364f"/>
+    <rect x="700" y="104" width="500" height="32" fill="#16243a"/>
+    <rect x="700" y="104" width="40" height="236" fill="#16243a"/>
+    <g stroke="#24364f">
+      <line x1="740" y1="104" x2="740" y2="340"/>
+      <line x1="855" y1="104" x2="855" y2="340"/>
+      <line x1="970" y1="104" x2="970" y2="340"/>
+      <line x1="1085" y1="104" x2="1085" y2="340"/>
+      <line x1="700" y1="136" x2="1200" y2="136"/>
+      <line x1="700" y1="170" x2="1200" y2="170"/>
+      <line x1="700" y1="204" x2="1200" y2="204"/>
+      <line x1="700" y1="238" x2="1200" y2="238"/>
+      <line x1="700" y1="272" x2="1200" y2="272"/>
+      <line x1="700" y1="306" x2="1200" y2="306"/>
+    </g>
+    <g fill="#64748b" text-anchor="middle">
+      <text x="797" y="125">A</text><text x="912" y="125">B</text><text x="1027" y="125">C</text><text x="1142" y="125">D</text>
+      <text x="720" y="159">4</text><text x="720" y="193">5</text><text x="720" y="227">6</text>
+      <text x="720" y="261">7</text><text x="720" y="295">8</text><text x="720" y="329">9</text>
+    </g>
+    <g fill="#94a3b8" font-weight="600">
+      <text x="752" y="159">Day</text><text x="867" y="159">Price</text><text x="982" y="159">Return</text><text x="1097" y="159">VaR</text>
+    </g>
+    <g fill="#cbd5e1" font-family="SFMono-Regular, Consolas, Menlo, monospace" font-size="14">
+      <text x="752" y="193">Mon</text><text x="867" y="193">101.20</text>
+      <text x="752" y="227">Tue</text><text x="867" y="227">102.85</text><text x="982" y="227">0.81%</text>
+      <text x="752" y="261">Wed</text><text x="867" y="261">101.90</text>
+      <text x="752" y="295">Thu</text><text x="867" y="295">103.10</text><text x="982" y="295">0.59%</text>
+      <text x="752" y="329">Fri</text><text x="867" y="329">104.40</text><text x="982" y="329">0.63%</text>
+      <text x="1097" y="329">31.6M</text>
+    </g>
+    <!-- the planted error -->
+    <rect x="971" y="239" width="113" height="32" fill="#3b1219" stroke="#f87171" stroke-width="2"/>
+    <text x="982" y="261" fill="#fecaca" font-family="SFMono-Regular, Consolas, Menlo, monospace" font-size="14">-0.46%</text>
+  </g>
+
+  <!-- verdict chip -->
+  <rect x="700" y="356" width="500" height="38" rx="19" fill="#063f31" stroke="#10b981"/>
+  <path d="M722 375 L729 382 L742 367" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="754" y="381" font-size="16" fill="#a7f3d0">Fix verified in 20 scenarios · VaR 31.6M → 63.2M</text>
+</svg>
