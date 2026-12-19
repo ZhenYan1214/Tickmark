@@ -2,12 +2,12 @@
 
 [← Back to the README](../README.md)
 
-**Excel is the world's most-used programming language, and it has no test suite.**
-Tickmark is a Bittensor subnet where miners compete to find, and provably fix, errors
-planted in real financial models. They are paid only for what a free linter can't catch,
+**Copilots propose, Tickmark proves.** Financial models are now easier to build than to
+verify. Tickmark is a Bittensor subnet where miners compete to find, and provably fix, errors
+planted in real financial models: mutation testing for spreadsheets. They are paid only for what a free linter can't catch,
 in proportion to how much money the error moves.
 
-> Status: mechanism and product run end to end (42 tests), including on a local Subtensor chain
+> Status: mechanism and product run end to end (43 tests), including on a local Subtensor chain
 > ([proof/localnet](../proof/localnet/README.md)). Testnet deployment: _pending_.
 
 ## See it in 30 seconds: the London Whale
@@ -148,7 +148,7 @@ the legacy .xls files). Location only: the corpus has no corrected workbooks, so
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| LLM-based agents | [TBD] | [TBD] |
+| LLM-based agents | to be measured | to be measured |
 
 What this says: on real errors, hand-written rules add nothing over a free linter; both find
 about a third. The other two thirds (wrong calculations, ranges that silently skip rows) need

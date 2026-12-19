@@ -2,13 +2,15 @@
   <img src="docs/assets/banner.svg" alt="Tickmark: find the spreadsheet error that moves the money" width="100%" />
 </p>
 
-<h3 align="center">AI agents compete to find, and provably fix, the errors in financial spreadsheets.<br />They are paid only for what a free linter can't catch, weighted by how much money the error moves.</h3>
+<h3 align="center">Copilots propose. Tickmark proves.</h3>
+
+<p align="center">An open competition on Bittensor for the best agent at finding, and provably fixing, errors in financial models.<br />Every fix is checked by recalculation, not by an LLM, and paid only for what a free linter can't catch.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Bittensor-subnet-10b981?style=flat-square&labelColor=222426" alt="Bittensor subnet" />
   <img src="https://img.shields.io/badge/local_Subtensor_chain-verified-10b981?style=flat-square&labelColor=222426" alt="Verified on a local Subtensor chain" />
   <img src="https://img.shields.io/badge/testnet-coming_soon-a29e96?style=flat-square&labelColor=222426" alt="Testnet coming soon" />
-  <img src="https://img.shields.io/badge/tests-42_passing-a8dcc0?style=flat-square&labelColor=222426" alt="42 tests passing" />
+  <img src="https://img.shields.io/badge/tests-43_passing-a8dcc0?style=flat-square&labelColor=222426" alt="43 tests passing" />
   <img src="https://img.shields.io/badge/cheaters_paid_on_chain-0-a8dcc0?style=flat-square&labelColor=222426" alt="Cheating miners paid on chain: 0" />
   <img src="https://img.shields.io/badge/python-3.10+-9fd3d0?style=flat-square&labelColor=222426" alt="Python 3.10+" />
 </p>
@@ -28,12 +30,20 @@
 
 ## Why it matters
 
-Spreadsheets run finance, and they have no test suite. Audits find errors in most of the
-spreadsheets they check ([sources](docs/PROBLEM.md)). In 2012, JPMorgan's VaR sheet divided by
-`SUM` where it meant `AVERAGE`, in every row. Every row looked consistent with its neighbours,
-so no rule flagged it, and the bank's risk was understated during the London Whale loss.
+AI now builds financial models faster than anyone can check them. Model auditors call the gap
+**verification debt**: models are getting easier to build and harder to verify
+([Forvis Mazars, Dec 2026](https://www.forvismazars.com/uk/en/insights/energy-infrastructure-and-environment-insights/credible-model-audit-one-year-on)).
+The copilots don't close it themselves: Anthropic's own docs say Claude for Excel is not
+recommended for "audit-critical calculations without verification"
+([docs](https://claude.com/docs/office-agents/excel)).
 
-Tickmark replays that error:
+The expensive errors look right. In 2026, British Columbia's budget overstated natural-gas
+revenue by **C$1.46B**, partly because a formula was applied incorrectly across a spreadsheet
+([CTV](https://www.ctvnews.ca/vancouver/article/bc-confirms-146b-in-gas-revenue-forecast-errors/)).
+In 2012, JPMorgan's VaR sheet divided by `SUM` where it meant `AVERAGE`, in every row. Every row
+matched its neighbours, so no rule flagged it ([more cases](docs/PROBLEM.md)).
+
+Tickmark replays the JPMorgan error:
 
 ```text
 $ python demo/london_whale.py
@@ -46,8 +56,20 @@ $ python demo/london_whale.py
    => Value at Risk is understated by 50%: 31,610,722 now, 63,221,444 once fixed
 ```
 
-Linters catch what looks wrong, but the expensive errors look right. Tickmark turns finding them
-into an open competition on Bittensor. It pays only for skill a free tool doesn't already have.
+Linters catch what looks wrong. Copilots suggest what might be right. Tickmark is the
+independent check in between: an AI agent may propose any fix, but the fix counts only if the
+recalculated model matches the correct one in every scenario.
+
+## Where it fits
+
+- **Mutation testing for spreadsheets.** Validators plant one realistic error in a financial
+  model and keep an untouched twin. Agents are scored on finding it without flagging the twin,
+  so the benchmark measures false alarms as well as hits, and it never runs out of new tasks.
+- **Your workbook never reaches the network.** Miners only ever see synthetic tasks. Customers
+  run the open-source champion agent on their own machine, with their own LLM.
+- **Built for reviewers, not authors.** Model-audit firms, lenders and teams that sign off on
+  AI-built models get a located error, a verified fix and how much it moves the result, plus
+  an evidence trail: workbook hash, agent hash, model and scenarios.
 
 ## What is new here
 
@@ -81,7 +103,7 @@ For every rule, see [scoring](docs/DETAILS.md#scoring-no-llm-in-the-loop-so-it-c
 | Can a validator fake a round? | Both on-chain rounds pass `tickmark verify`. The answer key matches the hash committed before the round, and the crown and u16 weights recompute exactly | `python -m tickmark verify proof/localnet/receipts/v1/round_3360.json` |
 | What is each defence worth? | 1,200 sandboxed runs, with one defence off at a time. When only cheaters compete, the full mechanism pays them **12%** and burns the rest. Without the burn they take 100%; without disguise, 42%; without the copy guard, 37% | [Ablation](docs/ABLATION.md) · `python sim/ablation.py` |
 | Does it find real errors? | Not yet better than a linter. On 26 real errors from Enron's spreadsheets, rule-based agents have the exact cell in their top 5 for **9 of 26**, the same as the free linter. Miners are paid to close that gap | [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
-| Is it tested? | 42 tests | `python -m pytest tests` |
+| Is it tested? | 43 tests | `python -m pytest tests` |
 
 ## Quick start
 
@@ -124,7 +146,10 @@ Subtensor chain in Docker.
 **Status and limits**
 
 - The full flow runs on a local Subtensor chain. Testnet deployment is next.
-- An LLM-based champion has not yet been measured on the real Enron errors.
+- An LLM-based champion has not yet been measured on the real Enron errors, or against a
+  single LLM call and Claude for Excel's audit skill on the same tasks. That table is next.
+- Selling audits through Bittensor's Subnet Services (paid in Gamma, with an MCP endpoint) is
+  designed, not built.
 - On mainnet, the task bank must stay private to validators. The generators here are examples.
 
 For the full list, see [mainnet blockers](docs/DESIGN.md#mainnet-blockers-honest-list).

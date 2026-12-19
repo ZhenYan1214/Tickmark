@@ -68,7 +68,9 @@ Write the mnemonics down offline. Never paste them into chat, a repo or an issue
 
 The testnet has no faucet; the `faucet` extrinsic is disabled there. Post your **owner
 coldkey SS58** (from `btcli wallet list`) in the Bittensor Discord test-TAO request channel:
-<https://discord.com/channels/799672011265015819/830068283314929684>.
+<https://discord.com/channels/799672011265015819/830068283314929684> (join at
+<https://discord.gg/bittensor>). Hackathon teams can also ask the organizers in the
+Federation contact group listed on the HackQuest page.
 
 Ask for enough to cover:
 

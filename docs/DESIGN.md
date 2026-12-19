@@ -4,7 +4,17 @@
 changes the bottom line, and give a fix that keeps the model right under any assumptions?
 
 The validator controls the truth because it planted the error. Nothing is judged by an
-LLM, so nothing can be prompt-injected.
+LLM, so nothing can be prompt-injected. In testing terms this is **mutation testing for
+financial models**, with an untouched twin to measure false alarms and every error weighted by
+the money it moves.
+
+**Track 1 asks, and where Tickmark answers:**
+
+| Track 1 asks for | Tickmark |
+|---|---|
+| Data collection and validation, "filtering out duplicate or poisoned data" | The validator generates every task and keeps its truth; Observable and Linter gates drop tasks that move no output or that a rule engine already solves; real-world workbooks join only if they recalculate |
+| Consensus that resists "collusion, Sybil attacks, and weight-copying" | Answer hash committed on chain before agents run; receipts that re-derive the weights; per-validator salts; Copy Guard for renamed agents; drand-timelocked agent commitments (implemented; the reveal is checked on testnet) |
+| A prototype consistent with the proposed mechanism | The same `score.py` and `arena.py` run in the simulation, on the local chain and in `tickmark verify` |
 
 ## 1. Incentive mechanism (30%)
 
@@ -96,7 +106,7 @@ A located error without a fix earns half. A verified fix earns the rest.
 | Attack: flag first cells | 0 | 0 | 0.000 |
 | Attack: random flags | 9 (1 exact by luck, 54 wrong) | 0 | 0.000 |
 | Attack: file forensics | 0 | 0 | 0.000 |
-| LLM miner | [TBD] | [TBD] | [TBD] |
+| LLM miner | to be measured | to be measured | to be measured |
 
 ### Ablation (`sim/ablation.py`, details in ABLATION.md)
 
@@ -119,7 +129,7 @@ the legacy .xls files). Location only: the corpus has no corrected workbooks, so
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| LLM-based agents | [TBD] | [TBD] |
+| LLM-based agents | to be measured | to be measured |
 
 What this says: on real errors, hand-written rules add nothing over a free linter; both find
 about a third. The other two thirds (wrong calculations, ranges that silently skip rows) need
@@ -134,7 +144,7 @@ aggregates are published.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
 - Deterministic: tasks derive from a seed; the same seed gives the same round.
-- Tests (`tests/`, 42 passing) assert the claims above: twins differ only at planted
+- Tests (`tests/`, 43 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
   scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
@@ -153,14 +163,18 @@ aggregates are published.
     back as `bigraw:…` and would all have been rejected. It is fixed and covered by a test.
   - Not proven there: the drand timelock reveal and commit-reveal weights. The public localnet
     image is runtime spec 424 and testnet is 508.
-- Testnet: [TBD: NetUID, `set_weights` extrinsic, metagraph and logs].
+- Testnet: next, once test TAO arrives (NetUID, live rounds, `set_weights` extrinsics, metagraph and logs will be added here).
 
 ## 3. Market relevance (15%)
 
-Panko finds errors in about 84–88% of audited spreadsheets; the London Whale VaR error
-preceded ~$6.2B of losses. On SpreadsheetBench 2, LLM debugging accuracy is ~12%. Buyers
-already pay for spreadsheet review: model audit firms, FP&A teams, lenders. See
-[PROBLEM.md](PROBLEM.md) and [BUSINESS.md](BUSINESS.md).
+Panko finds errors in about 84–88% of audited spreadsheets; in 2026 a spreadsheet formula
+error helped overstate British Columbia's gas revenue by C$1.46B. Copilots now build models
+faster than anyone can review them, which model auditors call "verification debt", and the
+copilots' makers do not recommend them for audit-critical calculations without verification.
+On SpreadsheetBench 2, LLM debugging accuracy is ~12%. Buyers already pay for model review:
+model-audit firms, lenders, valuation and FP&A teams. Tickmark is the independent check:
+copilots propose, recalculation proves. See [PROBLEM.md](PROBLEM.md) and
+[BUSINESS.md](BUSINESS.md).
 
 ## 4. Bittensor fit (10%)
 
@@ -186,22 +200,32 @@ different tasks and converge statistically; under Null the single validator deci
 - Validator cost per round is bounded by champion–challenger. Example:
   12 tasks × 9 agents × 2 twins × 12k tokens × $0.30 per M tokens ≈ **$0.78**
   (`cost_per_round()`).
-- Inference spend flows to Chutes (SN64): another subnet's revenue.
-- Product revenue buys back alpha, giving net TAO inflow under Taoflow
-  ([FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)).
+- Miner agents' LLM calls can run on Chutes (SN64): another subnet's revenue.
+- **Revenue beyond emissions:** audits are designed to be sold as a Bittensor
+  [Subnet Service](https://www.bittensor.com/docs/guides/services) (OpenAPI and MCP endpoints,
+  paid in Gamma or x402). Spending Gamma at the subnet burns its alpha, so paid audits support
+  the subnet's price and its emission share under price-based emissions.
+- **Unearned emission is burned,** not paid to a champion that only matches the free linter.
+  This keeps the subnet from paying for work a script already does; it is checked against the
+  current emission rules on testnet.
+- Scaling the task bank costs CPU, not LLM spend: generation, disguise, gates and Proof-of-Fix
+  are deterministic recalculation.
 
 ## 6. Go-to-market (10%)
 
 `python -m tickmark audit file.xlsx --html report.html` runs the champion agent locally, applies each
 suggested fix and reports how much it moves the bottom line. The file stays on the user's
-machine except for the LLM call; a local LLM is an option, and Targon TEE confidential
-mode is on the roadmap. Details in [BUSINESS.md](BUSINESS.md).
+machine except for the LLM call, which can go to the customer's own LLM gateway, a local
+model, or TEE-hosted models on Chutes (SN64). Miners only ever see synthetic tasks. First
+buyers are model-audit firms and teams that sign off on AI-built models; later the audit is
+also published as a Gamma-paid Subnet Service and an MCP tool. Details in
+[BUSINESS.md](BUSINESS.md).
 
 ## Current scope vs roadmap
 
 | Done | In progress | Roadmap |
 |---|---|---|
-| Generators, disguise with blank-line insertion, 10 operators, gates, Clean Twin, scoring, Proof-of-Fix, materiality, champion–challenger, Copy Guard, LLM proxy, private pool + salt, reference agent with self-check, audit CLI + HTML report, London Whale demo, attack agents, tests | Testnet run (local chain run done), LLM miner numbers (real and planted errors) | Excel add-in, Targon TEE mode, LLM-generated model structures, multilingual workbooks |
+| Generators, disguise with blank-line insertion, 10 operators, gates, Clean Twin, scoring, Proof-of-Fix, materiality, champion–challenger, Copy Guard, LLM proxy, private pool + salt, reference agent with self-check, audit CLI + HTML report, London Whale demo, attack agents, tests | Testnet run (local chain run done), LLM miner numbers (real and planted errors) | Subnet Service (Gamma, MCP), pinned champion releases with evidence packs, Excel add-in, LLM-generated model structures, multilingual workbooks |
 
 ## Mainnet blockers (honest list)
 

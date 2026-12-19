@@ -2,86 +2,99 @@
 
 ## One-liner
 
-**Excel is the world's most-used programming language, and it has no test suite.
-Tickmark miners compete to find and provably fix errors planted in real financial models,
-paid only for what a free linter can't catch.**
+**Copilots propose, Tickmark proves. Tickmark is mutation testing for financial models: miners
+compete to find and fix errors planted in real-looking models, and a fix counts only if the
+recalculated model is right in every scenario.**
 
-## The three numbers judges should copy
+Shorter: *"Bitsec for financial models."* Even shorter: *"Copilots propose. Tickmark proves."*
 
-On the same tasks:
+## The numbers judges should copy
 
-| Checker | Errors found and fixed |
-|---|---|
-| Free Excel-style linter | [TBD] (0 of 12 in local runs, by design) |
-| One call to a frontier LLM | [TBD] |
-| Tickmark champion agent | [TBD] |
+Filled in from the scorecard run; no number goes in a submission before it is measured.
+
+| On the same tasks | Errors located | Fixes verified | False alarms on clean twins | Cost per audit |
+|---|---|---|---|---|
+| Free Excel-style linter | measured: 0 of 12 synthetic (by design); 9 of 26 real Enron errors in top 5 | — | — | $0 |
+| One call to a frontier LLM | to be measured | to be measured | to be measured | to be measured |
+| A copilot's audit skill (Claude `audit-xls`) | to be measured | to be measured | to be measured | to be measured |
+| Tickmark champion agent | to be measured | to be measured | to be measured | to be measured |
+
+Plus three chain numbers: testnet NetUID, number of live rounds, honest vs cheating emission.
 
 ## 3-minute video script
 
-**0:00–0:30 — Hook: the London Whale, replayed.**
-On screen: a small VaR model. Every row computes the spread change divided by the
-**sum** of two levels instead of their **average**, the error in JPMorgan's 2012 VaR
-spreadsheet. Run three checkers live:
-- The linter: nothing. Every row is consistent.
-- One GPT call: misses it, or buries it among a dozen false flags.
-- Tickmark: pins the column, proposes `AVERAGE`, and shows "VaR understated by ~50%".
-  The fix is verified across 20 random scenarios.
-Voice: "This error preceded about six billion dollars of losses. Excel's own checks
-can't see it. Tickmark can."
+**0:00–0:25 — Hook: a real 2026 error.**
+On screen: a small revenue forecast with one formula applied wrongly across a row, the error
+behind British Columbia's C$1.46B overstatement. Ask a copilot to check it, then run Tickmark.
+Tickmark pins the cell, proposes the fix, and shows "revenue overstated by X%", verified across
+20 scenarios.
+Voice: "AI builds financial models in minutes. Checking them still takes days. Auditors call
+this verification debt."
 
-**0:30–0:55 — The problem.**
-"About 84 to 88% of audited spreadsheets contain errors. A missing minus sign cost
-Fidelity $2.6 billion. And LLMs aren't the answer yet: on SpreadsheetBench 2 they fix
-about 12% of bugs, and most flag errors on statements that are perfectly clean."
+**0:25–0:50 — Why it's hard.**
+The London Whale replay: every row divides by `SUM` instead of `AVERAGE`. The linter sees
+nothing because every row is consistent. "The expensive errors look right. And the copilots'
+own makers say not to use them for audit-critical calculations without verification."
 
-**0:55–1:40 — The mechanism.**
-- The validator generates a model, disguises it, plants one error the linter misses,
-  and keeps a clean twin.
-- Miners submit agents; the validator runs them one file at a time.
-- Scoring: flag on the mutant but not the twin; fix verified by Proof-of-Fix; weighted
-  by how much money the error moves; minus what the linter gets.
-- On screen: three attacks (flag everything, random guesses, file forensics) all score
-  zero.
-- "No LLM judges anything. You can't talk your way to a reward."
+**0:50–1:40 — The mechanism.**
+- "This is mutation testing for spreadsheets." The validator generates a model, disguises it,
+  plants one error the linter misses, and keeps an untouched twin.
+- Miners submit agents; the validator runs them one file at a time with a metered LLM proxy.
+- Scoring: flag the mutant but not the twin; the fix must survive recalculation in 20
+  scenarios; weighted by how much money the error moves; minus what the free linter gets.
+- On screen: the attack agents (flag everything, random guesses, reading tells from the file,
+  typing the number back, copying the champion) all at zero.
+- "No LLM judges anything. An LLM may propose; recalculation decides."
 
-**1:40–2:00 — Testnet proof.**
-NetUID [TBD], metagraph, `set_weights` extrinsic hash, validator logs scrolling.
+**1:40–2:05 — Testnet proof.**
+NetUID, live rounds, metagraph with the honest and cheating miners, a `set_weights` extrinsic,
+and `tickmark verify` recomputing the on-chain weights from a receipt.
 
-**2:00–2:30 — The product.**
-`tickmark audit model.xlsx` on a real model → HTML report: three findings, each with
-the fix and "NPV overstated by $X". "Your file never leaves your machine."
+**2:05–2:30 — The product.**
+`tickmark audit model.xlsx` on a real model → HTML report with the fix and the money it moves.
+"Your workbook never leaves your machine. Miners only ever see synthetic tasks."
 
 **2:30–2:50 — Business.**
-Boutique valuation and FP&A teams first. Revenue buys back alpha. Inference runs on
-Chutes. "Proven proved the mechanism. We aim it at a market where a missing minus sign
-cost $2.6 billion."
+Model-audit firms and teams that sign off on AI-built models. Audits sold as a Bittensor Subnet
+Service, paid in Gamma, so every audit burns Tickmark alpha. Miner inference on Chutes.
 
 **2:50–3:00 — Ask.**
 "We're asking for the Bitstarter fast-track to take Tickmark to mainnet."
 
 ## 10-slide deck outline
 
-1. **Title + one-liner.** Tickmark: the test suite Excel never had.
-2. **The London Whale.** One consistent formula, ~$6.2B. Why rule checkers missed it.
-3. **The problem in numbers.** 84–88% of spreadsheets; 1–5% of cells; LLMs ~12% on
-   debugging.
-4. **What we sell.** A located, verified, money-weighted error.
-5. **How a round works.** Task Bank → Disguise → plant → Observable and Linter gates →
-   Clean Twin.
-6. **Scoring.** Differential, chance correction, Proof-of-Fix, materiality, Linter Floor;
-   attack table at zero.
-7. **Champion–challenger and cost.** Code-hash dedup, 5% margin, Copy Guard, ~$0.78 per
+1. **Title + one-liner.** Copilots propose. Tickmark proves.
+2. **Verification debt.** AI builds models faster than anyone can check them; BC's C$1.46B.
+3. **Why it's hard.** The London Whale: consistent and wrong. Linters see nothing; copilots
+   disclaim audit-critical use.
+4. **What we sell.** A located error, a fix proven by recalculation, and the money it moves.
+5. **How a round works.** Task Bank → Disguise → plant → Observable and Linter gates → Clean Twin.
+6. **Scoring.** Clean twin, chance correction, Proof-of-Fix, materiality, Linter Floor; attack
+   table at zero; ablation.
+7. **Champion–challenger and cost.** Code-hash dedup, margin rule, Copy Guard, measured cost per
    round.
-8. **Testnet proof + the three numbers.** [TBD].
-9. **Business.** ICP, pricing hypothesis, competitors, revenue → buyback, Chutes and
-   Targon composability.
-10. **Roadmap, honest blockers, ask.** Private task bank, container sandbox, add-in;
-    Bitstarter fast-track.
+8. **Proof.** Testnet NetUID and live rounds, receipts, and the scorecard table above.
+9. **Business.** Buyers, privacy design, per-verified-fix pricing, Subnet Services + Gamma,
+   Chutes.
+10. **Roadmap, honest risks, ask.** Private task bank, container sandbox, pinned champion
+    releases, MCP tool; Bitstarter fast-track.
+
+## Answers to the questions judges will ask
+
+| Question | Answer |
+|---|---|
+| Claude and Copilot already find spreadsheet errors. Why this? | They propose; we prove. Tickmark can use any LLM to suggest a fix, then accepts it only if recalculation matches the correct model in every scenario, and it measures false alarms on an untouched twin. Their makers don't recommend them for audit-critical calculations without verification. |
+| Would a bank send its model to anonymous miners? | It never has to. Miners only see synthetic tasks. Customers run the open-source champion locally with their own LLM. |
+| Does it beat a free linter on real errors? | Not yet with rule-based agents (9 of 26 on Enron, same as the linter). That gap is exactly what miners are paid to close; the LLM champion's number is in the scorecard. |
+| Won't miners overfit synthetic errors? | Tasks are randomized from the block hash and a private salt, disguised, and the real-error scorecard on Enron is a held-out check. |
+| Why burn unearned emission? | So the subnet never pays for work a free tool already does. A champion earns emission only above the quality target. |
+| Who pays? | Model-audit and review teams first, per verified fix; later on-chain through Subnet Services. Interviews and a pilot are the next step. |
 
 ## Recording checklist
 
 - Write and time the script before recording; voice-over must match the screen.
 - Key claims as on-screen text, not only in images.
 - Show both a pass (fix verified) and a reject (typed-in number fails).
-- Submit early; never rename the repo or URLs afterwards; click every link in an
-  incognito window.
+- Only measured numbers on screen.
+- Submit early; never rename the repo or URLs afterwards; click every link in an incognito
+  window.
