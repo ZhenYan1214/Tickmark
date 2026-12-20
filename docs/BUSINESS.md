@@ -70,15 +70,18 @@ not validated any price point. Incumbent pricing is mostly quote-only
 
 - **Selling audits on-chain.** Bittensor's
   [Subnet Services](https://www.bittensor.com/docs/guides/services) let a subnet publish an
-  OpenAPI or MCP service that customers pay for in Gamma (or x402). Spending Gamma at a subnet's
-  hotkey burns that subnet's alpha, so each paid audit supports the subnet's price and emission
-  share. This is our planned revenue path, with `tickmark audit` as the service.
+  OpenAPI or MCP service that customers pay for in Gamma (or x402). Gamma is minted by burning
+  the subnet's own alpha ([docs](https://www.bittensor.com/docs/guides/gamma)), so every customer
+  who buys Tickmark audits removes Tickmark alpha from circulation. Gamma has to be enabled
+  network-wide and on the subnet first. This is our planned revenue path, with `tickmark audit`
+  as the service.
 - **Why demand matters.** Under price-based emissions, a subnet whose alpha has little demand
   earns little. Revenue from audits, not emissions alone, is what keeps Tickmark funded.
 - **Bounded validator cost.** Champion–challenger evaluation re-runs only the champion and new
-  challengers. Our estimate is about $0.78 of LLM spend per round (12 tasks × 9 agents × 2 twins ×
-  12k tokens × $0.30 per M tokens); a measured cost replaces this estimate once the LLM champion
-  runs.
+  challengers. Measured with Claude Opus 5.5: about $0.023 of LLM spend per agent run on one
+  file, so a full 12-task round with 9 agents (216 runs) costs about $5, and a round that only
+  re-runs the champion and one challenger about $1. A real customer workbook cost about $0.06.
+  Cheaper models on Chutes (SN64) would lower this; not yet measured.
 - **Composability.** Miner agents' LLM calls can run on Chutes (SN64), which makes Tickmark a
   paying customer of another subnet.
 
@@ -87,7 +90,7 @@ not validated any price point. Incumbent pricing is mostly quote-only
 | Step | Action | Status |
 |---|---|---|
 | 1 | Open-source CLI + HTML report, free | working |
-| 2 | Public scorecard: champion vs a single LLM call vs a linter vs a copilot's audit skill, on the same tasks and on real Enron errors | next |
+| 2 | Public scorecard: champion vs a single LLM call vs a linter, on synthetic tasks and real Enron errors | first run done (see DESIGN.md); a copilot's audit skill needs Claude for Excel and is run by hand next |
 | 3 | Interviews with model-audit and valuation teams; first pilot | planned |
 | 4 | Education pilot: our founder teaches a finance course; with students' consent, offer Tickmark as a homework checker and collect anonymized real errors | proposal, pending consent |
 | 5 | Audit published as a Bittensor Subnet Service (Gamma-paid, MCP endpoint) | after testnet |
@@ -103,7 +106,10 @@ not validated any price point. Incumbent pricing is mostly quote-only
 
 - **Copilots keep improving.** Our answer is to use them, not race them: any LLM can propose a
   fix, and Tickmark's value is the independent proof and the measured false-alarm rate. If the
-  champion cannot beat a single LLM call on our scorecard, we say so.
+  champion cannot beat a single LLM call on our scorecard, we say so. In the first run it did
+  not on synthetic tasks (0.68 vs 0.89) and matched it on real Enron errors.
+- **Easy tasks don't rank strong agents.** One frontier-model call already fixes 22 of 24
+  synthetic tasks. Without a harder task tier, the competition can't tell good agents apart.
 - **Demand and pricing are unvalidated** until interviews and pilots run.
 - **Finance buyers don't buy "decentralized".** We sell a verified audit; the competition stays
   behind it and never sees customer data.

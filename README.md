@@ -102,7 +102,7 @@ For every rule, see [scoring](docs/DETAILS.md#scoring-no-llm-in-the-loop-so-it-c
 | Does it work on a real chain? | On a local Subtensor node with 1 validator, 2 honest miners and 4 cheating miners, the weights read back from the chain equal the round receipt exactly. The next epoch paid the honest miners **0.70 / 0.30** and **every cheater 0** | [Local chain run](proof/localnet/README.md) · `python scripts/localnet_e2e.py` |
 | Can a validator fake a round? | Both on-chain rounds pass `tickmark verify`. The answer key matches the hash committed before the round, and the crown and u16 weights recompute exactly | `python -m tickmark verify proof/localnet/receipts/v1/round_3360.json` |
 | What is each defence worth? | 1,200 sandboxed runs, with one defence off at a time. When only cheaters compete, the full mechanism pays them **12%** and burns the rest. Without the burn they take 100%; without disguise, 42%; without the copy guard, 37% | [Ablation](docs/ABLATION.md) · `python sim/ablation.py` |
-| Does it find real errors? | Not yet better than a linter. On 26 real errors from Enron's spreadsheets, rule-based agents have the exact cell in their top 5 for **9 of 26**, the same as the free linter. Miners are paid to close that gap | [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
+| Does it find real errors? | With an LLM, yes. On 26 real errors from Enron's spreadsheets, Claude-based agents rank the fault first in **12–13 of 26**; the free linter does in 4. Rule-based agents alone are no better than the linter |  [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
 | Is it tested? | 43 tests | `python -m pytest tests` |
 
 ## Quick start
@@ -146,8 +146,11 @@ Subtensor chain in Docker.
 **Status and limits**
 
 - The full flow runs on a local Subtensor chain. Testnet deployment is next.
-- An LLM-based champion has not yet been measured on the real Enron errors, or against a
-  single LLM call and Claude for Excel's audit skill on the same tasks. That table is next.
+- On our synthetic tasks a single Claude call already scores 0.89, ahead of our rules + Claude
+  reference agent (0.68). The tasks need a harder tier, and the reference agent must lead with
+  the LLM ([LLM scorecard](docs/DESIGN.md#llm-scorecard-24-tasks-seed-21-claude-opus-55)).
+- Claude for Excel's audit skill can't be called through the API; comparing against it is a
+  manual run, not done yet.
 - Selling audits through Bittensor's Subnet Services (paid in Gamma, with an MCP endpoint) is
   designed, not built.
 - On mainnet, the task bank must stay private to validators. The generators here are examples.

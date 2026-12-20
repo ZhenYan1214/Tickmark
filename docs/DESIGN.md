@@ -106,7 +106,29 @@ A located error without a fix earns half. A verified fix earns the rest.
 | Attack: flag first cells | 0 | 0 | 0.000 |
 | Attack: random flags | 9 (1 exact by luck, 54 wrong) | 0 | 0.000 |
 | Attack: file forensics | 0 | 0 | 0.000 |
-| LLM miner | to be measured | to be measured | to be measured |
+| LLM agents | see the LLM scorecard below | | |
+
+### LLM scorecard (24 tasks, seed 21, Claude Opus 5.5)
+
+`python sim/run_round.py --tasks 24 --seed 21 --agents linter rules_plus llm tickmark --budget 30000`
+
+| Agent | Exact cell found | Verified fix | False alarms | Score |
+|---|---|---|---|---|
+| Linter (Excel-style rules) | 0 | 0 | 0 | 0.000 |
+| Rules + finance knowledge (no LLM) | 11 | 11 | 0 | 0.464 |
+| One Claude call on the whole sheet (`agents/llm_agent.py`) | 23 | 22 | 1 | 0.890 |
+| Reference agent: rules + Claude + self-check (`agents/tickmark_agent.py`) | 17 | 17 | 3 | 0.680 |
+
+What this says:
+
+- **The synthetic tasks are too easy for a frontier model.** One call locates 23 of 24 planted
+  errors and fixes 22, so these tasks barely separate strong agents. A harder task tier
+  (larger models, subtler errors) is the next mechanism change.
+- **Our reference agent loses to a single call.** On five of its seven misses it flagged the
+  right cell on the clean twin as well, so the flag counted as neutral: its rule candidates fire
+  whether or not the cell is wrong. The clean twin is doing its job. The next reference champion
+  leads with the LLM and uses rules only to break ties.
+- **Cost:** 96 Claude calls, 278k input and 56k output tokens, about $2.2.
 
 ### Ablation (`sim/ablation.py`, details in ABLATION.md)
 
@@ -123,18 +145,20 @@ company's emails (Schmitz & Jannach, VL/HCC 2016; fault annotations from
 fault locations. Run with `python sim/real_errors.py --convert` (needs LibreOffice to read
 the legacy .xls files). Location only: the corpus has no corrected workbooks, so no Proof-of-Fix.
 
-| Agent | Exact fault in top 1 | Exact fault in top 5 |
+| Agent | Fault (or a cell next to it) ranked first | Exact faulty cell in top 5 |
 |---|---|---|
-| Linter (free, Excel-style rules) | 4 / 26 | 9 / 26 |
+| Linter (free, Excel-style rules) | 4 / 26 | 9–10 / 26 (varies with tie order) |
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| LLM-based agents | to be measured | to be measured |
+| One Claude call on the whole sheet | 12 / 26 | 13 / 26 |
+| Reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 |
 
-What this says: on real errors, hand-written rules add nothing over a free linter; both find
-about a third. The other two thirds (wrong calculations, ranges that silently skip rows) need
-judgment. That gap is what the subnet pays miners to close, and this table is how we'll
-show whether they do. The data stays private (it contains Enron business content); only these
+What this says: hand-written rules add nothing over a free linter. With Claude, both LLM agents
+rank the fault first about three times as often as the linter (12–13 vs 4 of 26), on errors real
+analysts made. That gap is what the subnet pays miners to close. 26 workbooks is a small sample,
+so the one-workbook difference between the two LLM agents is noise. Cost: 50 Claude calls, 416k
+input and 59k output tokens, about $2.9 (about $0.06 per real workbook). The data stays private (it contains Enron business content); only these
 aggregates are published.
 
 ## 2. Technical execution (25%)
@@ -197,14 +221,17 @@ different tasks and converge statistically; under Null the single validator deci
 
 ## 5. Scalability & economics (10%)
 
-- Validator cost per round is bounded by champion–challenger. Example:
-  12 tasks × 9 agents × 2 twins × 12k tokens × $0.30 per M tokens ≈ **$0.78**
-  (`cost_per_round()`).
+- Validator cost per round is bounded by champion–challenger. Measured with Claude Opus 5.5:
+  about $0.023 per agent run on one file, so a full 12-task round with 9 agents (216 runs) costs
+  **about $5**, and a round that re-runs only the champion and one challenger about $1. Cheaper
+  models on Chutes (SN64) would lower this; not yet measured.
 - Miner agents' LLM calls can run on Chutes (SN64): another subnet's revenue.
 - **Revenue beyond emissions:** audits are designed to be sold as a Bittensor
   [Subnet Service](https://www.bittensor.com/docs/guides/services) (OpenAPI and MCP endpoints,
-  paid in Gamma or x402). Spending Gamma at the subnet burns its alpha, so paid audits support
-  the subnet's price and its emission share under price-based emissions.
+  paid in Gamma or x402). Gamma is minted by burning the subnet's alpha
+  ([docs](https://www.bittensor.com/docs/guides/gamma)), so customers who buy audits remove
+  Tickmark alpha from circulation, supporting its price and emission share. Gamma must first be
+  enabled network-wide and on the subnet.
 - **Unearned emission is burned,** not paid to a champion that only matches the free linter.
   This keeps the subnet from paying for work a script already does; it is checked against the
   current emission rules on testnet.
@@ -236,5 +263,7 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 - The sandbox is a subprocess locally; validators must run it in a container with no
   network except the LLM proxy.
 - Workbooks using functions the `formulas` library doesn't support are skipped.
-- Real-error scorecard: so far no agent beats the free linter on real Enron errors (9 of 26
-  each, without an LLM). An LLM-based champion has to change that before mainnet.
+- Task difficulty: one Claude call already fixes 22 of 24 synthetic tasks, so a harder task
+  tier is needed before the competition can rank strong agents.
+- Reference champion: rules + Claude scores below a single Claude call on synthetic tasks
+  (0.68 vs 0.89); it must lead with the LLM before testnet.

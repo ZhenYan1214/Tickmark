@@ -62,8 +62,8 @@ from 400 bootstrap resamples of the tasks.
   workbooks.
 - **Proof-of-Fix and chance correction.** None of these attacks reaches the right cell often
   enough for the effect to show at k = 5 over 30 tasks. They are aimed at agents that locate
-  errors well but fix them by guessing. An LLM miner is the realistic case, and we haven't run
-  one yet.
+  errors well but fix them by guessing. An LLM miner is the realistic case; the first LLM run
+  (DESIGN.md, LLM scorecard) has not yet been put through the ablation.
 - **Clean twin.** Removing it *lowered* cheater pay (12% → 4%). Without the twin, a flag on a cell
   that is suspicious in both files counts as a wrong flag instead of a neutral one. So in this
   data the twin protects agents from penalties more than it stops attacks. `hotspot`, the attack

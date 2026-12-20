@@ -58,7 +58,7 @@ line, and give a fix that makes the model behave correctly under any assumptions
 7. **Champion–challenger.** Unchanged code is never re-run. Each round the champion and up
    to 8 new agents face the same fresh tasks; a challenger takes the crown only by beating
    the champion by 5% + 0.01 **and** without falling behind it on any error class. Renamed
-   copies are caught (earliest commit wins). Validator LLM cost: about $0.78 per 12-task round.
+   copies are caught (earliest commit wins). Validator LLM cost, measured with Claude Opus 5.5: about $0.023 per agent run, about $5 for a full 12-task round with 9 agents.
 8. **Only skill above the free linter is paid; the rest is burned.** The champion's margin
    over the linter decides how much emission is released (full at 0.5); the remainder goes
    to UID 0 and is burned. A champion that stops beating the linter loses the crown.
@@ -94,7 +94,7 @@ line, and give a fix that makes the model behave correctly under any assumptions
 | Attack: random flags | 9 (1 exact by luck, 54 wrong) | 0 | 0.000 |
 | Attack: file forensics | 0 | 0 | 0.000 |
 
-The LLM miner (`agents/llm_agent.py`) runs when an OpenAI-compatible endpoint is set.
+The LLM miner (`agents/llm_agent.py`) runs when an LLM is set in `.env`. With Claude Opus 5.5 on 24 tasks it found 23 planted errors and fixed 22 (score 0.890), ahead of the rules + Claude reference agent (0.680); see the LLM scorecard in [DESIGN.md](DESIGN.md).
 
 ## What each defence is worth (ablation, 30 tasks, 9 agents)
 
@@ -142,18 +142,19 @@ company's emails (Schmitz & Jannach, VL/HCC 2016; fault annotations from
 fault locations. Run with `python sim/real_errors.py --convert` (needs LibreOffice to read
 the legacy .xls files). Location only: the corpus has no corrected workbooks, so no Proof-of-Fix.
 
-| Agent | Exact fault in top 1 | Exact fault in top 5 |
+| Agent | Fault (or a cell next to it) ranked first | Exact faulty cell in top 5 |
 |---|---|---|
-| Linter (free, Excel-style rules) | 4 / 26 | 9 / 26 |
+| Linter (free, Excel-style rules) | 4 / 26 | 9–10 / 26 (varies with tie order) |
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| LLM-based agents | to be measured | to be measured |
+| One Claude call on the whole sheet | 12 / 26 | 13 / 26 |
+| Reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 |
 
-What this says: on real errors, hand-written rules add nothing over a free linter; both find
-about a third. The other two thirds (wrong calculations, ranges that silently skip rows) need
-judgment. That gap is what the subnet pays miners to close, and this table is how we'll
-show whether they do. The data stays private (it contains Enron business content); only these
+What this says: hand-written rules add nothing over a free linter. With Claude, both LLM agents
+rank the fault first about three times as often as the linter (12–13 vs 4 of 26), on errors real
+analysts made. That gap is what the subnet pays miners to close. 26 workbooks is a small sample,
+so the one-workbook difference between the two LLM agents is noise. The data stays private (it contains Enron business content); only these
 aggregates are published.
 
 ## Run it
