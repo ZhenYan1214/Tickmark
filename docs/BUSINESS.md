@@ -106,9 +106,9 @@ not validated any price point. Incumbent pricing is mostly quote-only
 
 - **Copilots keep improving.** Our answer is to use them, not race them: any LLM can propose a
   fix, and Tickmark's value is the independent proof and the measured false-alarm rate. If the
-  champion cannot beat a single LLM call on our scorecard, we say so. In the first run it did
-  not on synthetic tasks (0.68 vs 0.89) and matched it on real Enron errors.
-- **Easy tasks don't rank strong agents.** One frontier-model call already fixes 22 of 24
+  champion cannot beat a single LLM call on our scorecard, we say so. Our first reference agent
+  did not (0.68 vs 0.89); the Claude-first version edges it (0.913 vs 0.870–0.890), within noise.
+- **Easy tasks don't rank strong agents.** One frontier-model call already fixes 21–22 of 24
   synthetic tasks. Without a harder task tier, the competition can't tell good agents apart.
 - **Demand and pricing are unvalidated** until interviews and pilots run.
 - **Finance buyers don't buy "decentralized".** We sell a verified audit; the competition stays

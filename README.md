@@ -146,9 +146,10 @@ Subtensor chain in Docker.
 **Status and limits**
 
 - The full flow runs on a local Subtensor chain. Testnet deployment is next.
-- On our synthetic tasks a single Claude call already scores 0.89, ahead of our rules + Claude
-  reference agent (0.68). The tasks need a harder tier, and the reference agent must lead with
-  the LLM ([LLM scorecard](docs/DESIGN.md#llm-scorecard-24-tasks-seed-21-claude-opus-55)).
+- On our synthetic tasks a single Claude call already scores 0.87–0.89; our Claude-first
+  reference agent scores 0.91, ahead but within noise. The tasks need a harder tier before the
+  competition can show it beats a single call
+  ([LLM scorecard](docs/DESIGN.md#llm-scorecard-24-tasks-seed-21-claude-opus-55)).
 - Claude for Excel's audit skill can't be called through the API; comparing against it is a
   manual run, not done yet.
 - Selling audits through Bittensor's Subnet Services (paid in Gamma, with an MCP endpoint) is

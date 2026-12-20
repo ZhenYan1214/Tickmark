@@ -116,19 +116,25 @@ A located error without a fix earns half. A verified fix earns the rest.
 |---|---|---|---|---|
 | Linter (Excel-style rules) | 0 | 0 | 0 | 0.000 |
 | Rules + finance knowledge (no LLM) | 11 | 11 | 0 | 0.464 |
-| One Claude call on the whole sheet (`agents/llm_agent.py`) | 23 | 22 | 1 | 0.890 |
-| Reference agent: rules + Claude + self-check (`agents/tickmark_agent.py`) | 17 | 17 | 3 | 0.680 |
+| One Claude call on the whole sheet (`agents/llm_agent.py`) | 22–23 | 21–22 | 0–1 | 0.870–0.890 |
+| First reference agent: rules + Claude + self-check | 17 | 17 | 3 | 0.680 |
+| **Reference agent now: Claude first, rules only break ties** (`agents/tickmark_agent.py`) | 22 | 22 | 0 | **0.913** |
+
+The single call's range is two runs on the same tasks: the same model gives slightly different
+answers each time.
 
 What this says:
 
 - **The synthetic tasks are too easy for a frontier model.** One call locates 23 of 24 planted
   errors and fixes 22, so these tasks barely separate strong agents. A harder task tier
   (larger models, subtler errors) is the next mechanism change.
-- **Our reference agent loses to a single call.** On five of its seven misses it flagged the
-  right cell on the clean twin as well, so the flag counted as neutral: its rule candidates fire
-  whether or not the cell is wrong. The clean twin is doing its job. The next reference champion
-  leads with the LLM and uses rules only to break ties.
-- **Cost:** 96 Claude calls, 278k input and 56k output tokens, about $2.2.
+- **The first reference agent lost to a single call, and we fixed why.** On five of its seven
+  misses it flagged the right cell on the clean twin as well, so the flag counted as neutral: its
+  rule candidates fire whether or not the cell is wrong. The clean twin did its job. The reference
+  agent now leads with the LLM, uses rules only to break ties, and verifies each fix by
+  recalculation. It scores 0.913 with no false alarms, slightly ahead of the single call; one task
+  apart is within run-to-run noise.
+- **Cost:** about $2.2–2.5 per 96-call run (278k–433k input and 39k–56k output tokens).
 
 ### Ablation (`sim/ablation.py`, details in ABLATION.md)
 
@@ -151,14 +157,16 @@ the legacy .xls files). Location only: the corpus has no corrected workbooks, so
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| One Claude call on the whole sheet | 12 / 26 | 13 / 26 |
-| Reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 |
+| One Claude call on the whole sheet (two runs) | 12 / 26 | 12–13 / 26 |
+| First reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 (110 flags) |
+| Reference agent now: Claude first | 11 / 26 | 13 / 26 (49 flags) |
 
 What this says: hand-written rules add nothing over a free linter. With Claude, both LLM agents
 rank the fault first about three times as often as the linter (12–13 vs 4 of 26), on errors real
 analysts made. That gap is what the subnet pays miners to close. 26 workbooks is a small sample,
-so the one-workbook difference between the two LLM agents is noise. Cost: 50 Claude calls, 416k
-input and 59k output tokens, about $2.9 (about $0.06 per real workbook). The data stays private (it contains Enron business content); only these
+so differences of one or two workbooks between the LLM agents are noise. Dropping the rules'
+own findings halved the flags (110 to 49) at about the same hit rate. Cost: about $3 per run of
+50 calls (about $0.06 per real workbook). The data stays private (it contains Enron business content); only these
 aggregates are published.
 
 ## 2. Technical execution (25%)
@@ -265,5 +273,6 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 - Workbooks using functions the `formulas` library doesn't support are skipped.
 - Task difficulty: one Claude call already fixes 22 of 24 synthetic tasks, so a harder task
   tier is needed before the competition can rank strong agents.
-- Reference champion: rules + Claude scores below a single Claude call on synthetic tasks
-  (0.68 vs 0.89); it must lead with the LLM before testnet.
+- Reference champion: now Claude-first and slightly ahead of a single Claude call on synthetic
+  tasks (0.913 vs 0.870–0.890), but the margin is within noise; a harder task tier is what will
+  show whether competition adds more.

@@ -15,13 +15,13 @@ Filled in from the scorecard run; no number goes in a submission before it is me
 | On the same tasks | Errors located | Fixes verified | False alarms on clean twins | Cost per audit |
 |---|---|---|---|---|
 | Free Excel-style linter | 0 of 24 synthetic (by design); real Enron: fault first in 4 of 26 | — | 0 | $0 |
-| One Claude call on the whole sheet | 23 of 24; real Enron: 12 of 26 first | 22 of 24 | 1 | ~$0.05 per synthetic task (2 files), ~$0.06 per real workbook |
+| One Claude call on the whole sheet | 22–23 of 24; real Enron: 12 of 26 first | 21–22 of 24 | 0–1 | ~$0.05 per synthetic task (2 files), ~$0.06 per real workbook |
 | A copilot's audit skill (Claude `audit-xls`) | not callable through the API; manual run pending | — | — | — |
-| Tickmark reference agent (rules + Claude + self-check) | 17 of 24; real Enron: 13 of 26 first | 17 of 24 | 3 | similar |
+| Tickmark reference agent (Claude first, fixes verified by recalculation) | 22 of 24; real Enron: 11 of 26 first, 13 in top 5 | 22 of 24 | 0 | similar |
 
-Honest reading: on real errors, LLM agents beat the linter about 3×; on our synthetic tasks a
-single Claude call beats our reference agent, so the next work is a harder task tier and an
-LLM-first champion.
+Honest reading: on real errors, LLM agents beat the linter about 3×. On our synthetic tasks the
+reference agent edges a single Claude call (0.913 vs 0.870–0.890), within noise, so the next work
+is a harder task tier.
 
 Plus three chain numbers: testnet NetUID, number of live rounds, honest vs cheating emission.
 
@@ -90,7 +90,7 @@ Service, paid in Gamma, which is minted by burning Tickmark alpha. Miner inferen
 | Claude and Copilot already find spreadsheet errors. Why this? | They propose; we prove. Tickmark can use any LLM to suggest a fix, then accepts it only if recalculation matches the correct model in every scenario, and it measures false alarms on an untouched twin. Their makers don't recommend them for audit-critical calculations without verification. |
 | Would a bank send its model to anonymous miners? | It never has to. Miners only see synthetic tasks. Customers run the open-source champion locally with their own LLM. |
 | Does it beat a free linter on real errors? | With an LLM, yes: Claude-based agents rank the real Enron fault first in 12–13 of 26, the linter in 4. Rules alone don't. |
-| Does the competition beat a single LLM call? | Not proven yet. On our synthetic tasks one Claude call scores 0.89 and our reference agent 0.68, so we are adding a harder task tier; the point of the subnet is that miners must beat the single call to earn. |
+| Does the competition beat a single LLM call? | Not proven yet. Our reference agent scores 0.913 against 0.870–0.890 for one Claude call, with no false alarms, but that is within noise. We are adding a harder task tier; miners must beat the current champion to earn. |
 | Won't miners overfit synthetic errors? | Tasks are randomized from the block hash and a private salt, disguised, and the real-error scorecard on Enron is a held-out check. |
 | Why burn unearned emission? | So the subnet never pays for work a free tool already does. A champion earns emission only above the quality target. |
 | Who pays? | Model-audit and review teams first, per verified fix; later on-chain through Subnet Services. Interviews and a pilot are the next step. |

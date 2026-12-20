@@ -94,7 +94,7 @@ line, and give a fix that makes the model behave correctly under any assumptions
 | Attack: random flags | 9 (1 exact by luck, 54 wrong) | 0 | 0.000 |
 | Attack: file forensics | 0 | 0 | 0.000 |
 
-The LLM miner (`agents/llm_agent.py`) runs when an LLM is set in `.env`. With Claude Opus 5.5 on 24 tasks it found 23 planted errors and fixed 22 (score 0.890), ahead of the rules + Claude reference agent (0.680); see the LLM scorecard in [DESIGN.md](DESIGN.md).
+The LLM miner (`agents/llm_agent.py`) runs when an LLM is set in `.env`. With Claude Opus 5.5 on 24 tasks it scores 0.870–0.890 over two runs; the Claude-first reference agent scores 0.913 with no false alarms. See the LLM scorecard in [DESIGN.md](DESIGN.md).
 
 ## What each defence is worth (ablation, 30 tasks, 9 agents)
 
@@ -148,13 +148,14 @@ the legacy .xls files). Location only: the corpus has no corrected workbooks, so
 | Rules + finance knowledge | 4 / 26 | 9 / 26 |
 | Reference agent, rules only (no LLM key yet) | 4 / 26 | 9 / 26 |
 | Random flags (expected by chance: 5.3 / 26) | 3–5 / 26 | 3–5 / 26 |
-| One Claude call on the whole sheet | 12 / 26 | 13 / 26 |
-| Reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 |
+| One Claude call on the whole sheet (two runs) | 12 / 26 | 12–13 / 26 |
+| First reference agent: rules + Claude + self-check | 13 / 26 | 14 / 26 (110 flags) |
+| Reference agent now: Claude first | 11 / 26 | 13 / 26 (49 flags) |
 
 What this says: hand-written rules add nothing over a free linter. With Claude, both LLM agents
 rank the fault first about three times as often as the linter (12–13 vs 4 of 26), on errors real
 analysts made. That gap is what the subnet pays miners to close. 26 workbooks is a small sample,
-so the one-workbook difference between the two LLM agents is noise. The data stays private (it contains Enron business content); only these
+so differences of one or two workbooks between the LLM agents are noise. The data stays private (it contains Enron business content); only these
 aggregates are published.
 
 ## Run it
