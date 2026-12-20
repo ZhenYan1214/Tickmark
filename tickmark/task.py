@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from .disguise import disguise
 from .models import GENERATORS, HARD_GENERATORS
 from .mutate import ALL_OPS, HARD_OPS, Mutation, plant
+from .tiers import LADDER
 from . import linter
 
 
@@ -46,14 +47,26 @@ def make_round(seed: int, n_tasks: int, workdir: str, models: list[str] | None =
     tier="hard" draws large monthly operating models (about 1,000-1,600 cells, more than a
     per-run LLM budget can read cell by cell) and semantic errors that stay consistent along a
     row (a dropped /12, a lookalike input, a forgotten product line, a reference to another
-    line). Standard rounds are unchanged by it."""
-    if tier not in ("standard", "hard"):
+    line). Standard rounds are unchanged by it.
+
+    tier="real" takes every base workbook from the pool (a validator's private pack or a
+    real-world corpus) and draws from every error type, standard and semantic. Real workbooks
+    bring their own decoys: odd but intended formulas, and errors of their own, which the clean
+    twin keeps too, so flagging them costs nothing and earns nothing."""
+    if tier not in LADDER:
         raise ValueError(f"unknown tier {tier!r}")
+    if tier == "real":
+        if not pool:
+            raise ValueError("tier 'real' needs a pool of workbooks")
+        pool_share = 1.0
     os.makedirs(workdir, exist_ok=True)
     rng = random.Random(seed)
     gens = HARD_GENERATORS if tier == "hard" else GENERATORS
     models = models or sorted(gens)
-    ops = ops or (HARD_OPS if tier == "hard" else None)
+    if not ops and tier == "hard":
+        ops = HARD_OPS
+    elif not ops and tier == "real":
+        ops = list(dict.fromkeys(ALL_OPS + HARD_OPS))
     tasks: list[Task] = []
     attempts = 0
     while len(tasks) < n_tasks and attempts < n_tasks * 5:

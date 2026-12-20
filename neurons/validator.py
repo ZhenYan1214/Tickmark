@@ -9,7 +9,9 @@ Each round:
      cannot react to a round's tasks with a new commit in the same round).
   3. download each agent (https only, 200 KB cap, timeout, sha256 checked, cached by hash).
   4. seed = round_seed(block hash of the round block), mixed with TICKMARK_VALIDATOR_SALT if set.
-  5. make the tasks, then, before any agent runs, write sha256(answer key + nonce) on chain from the
+  5. make the tasks at the current tier (standard, hard, real: it climbs when the champion
+     saturates one, see tickmark/tiers.py; TICKMARK_TIER pins it, TICKMARK_POOL adds real
+     workbooks), then, before any agent runs, write sha256(answer key + nonce) on chain from the
      validator hotkey: the planted errors are fixed before anyone's output is seen.
   6. run the champion-challenger arena, save the arena state.
   7. set weights over every UID (missing UIDs get 0) via bt.SetWeights, which takes the
@@ -32,7 +34,8 @@ from contextlib import nullcontext
 
 from neurons.chain import Chain, TxResult
 from neurons.fetch import AgentRejected, fetch_agent
-from tickmark import arena, receipt
+from tickmark import arena, receipt, tiers
+from tickmark.corpus import load_pool
 from tickmark.arena import Agent, ArenaState
 from tickmark.receipt import ANSWER_PREFIX, full_weight_vector  # noqa: F401  (re-exported)
 from tickmark.task import make_round, round_seed
@@ -111,16 +114,25 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
 
     workdir = tempfile.mkdtemp(prefix=f"tm_round_{round_block}_")
     try:
-        tier = os.environ.get("TICKMARK_TIER", "standard")      # "hard": large models, semantic errors
-        tasks = make_round(seed, n_tasks, workdir, tier=tier)
+        # Task tier: TICKMARK_TIER pins one; otherwise it follows the champion (tickmark/tiers.py).
+        pool = load_pool(os.environ["TICKMARK_POOL"]) if os.environ.get("TICKMARK_POOL") else None
+        state = ArenaState.load(state_path)
+        pinned = os.environ.get("TICKMARK_TIER")
+        tier = pinned or (state.tier if state.tier in tiers.available(bool(pool)) else "standard")
+        tasks = make_round(seed, n_tasks, workdir, tier=tier, pool=pool)
         nonce = receipt.new_nonce()
         digest = receipt.answer_digest(receipt.answer_key(tasks), nonce)
         answer_tx = None if dry_run else chain.set_commitment(
             netuid, receipt.commitment_text(round_block, digest)).as_dict()
-        state = ArenaState.load(state_path)
         with llm_proxy_from_env() as proxy:
             new_state, weights, report = arena.run_round(state, agents, tasks, proxy=proxy)
             llm_tokens = proxy.total_tokens if proxy is not None else 0
+        champ_rows = report["per_task"].get(str(report["champion"]), []) if report["champion"] is not None else []
+        share = tiers.solved_share(champ_rows)
+        if not pinned:
+            new_state.tier, new_state.tier_streak, tier_up = tiers.update(tier, state.tier_streak, share, bool(pool))
+        else:
+            tier_up = False
         new_state.save(state_path)
         vec = full_weight_vector(snap.uids, weights)
         commit_reveal = None
@@ -147,6 +159,7 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
     line = {
         "ts": round(t0, 1), "network": network, "netuid": netuid,
         "round_block": round_block, "block_hash": block_hash, "seed": seed, "salted": bool(salt), "tier": tier,
+        "champion_solved": round(share, 3), "next_tier": new_state.tier if not pinned else tier, "tier_up": tier_up,
         "n_tasks": len(tasks), "tasks": [{"id": t.task_id, "model": t.model, "op": t.mutation.get("op")} for t in tasks],
         "agents": {a.uid: a.sha256[:16] for a in agents}, "rejected": rejected,
         "copies": report["copies"], "ran": report["ran"], "scores": report["scores"],

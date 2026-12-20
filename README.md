@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Bittensor-subnet-10b981?style=flat-square&labelColor=222426" alt="Bittensor subnet" />
   <img src="https://img.shields.io/badge/local_Subtensor_chain-verified-10b981?style=flat-square&labelColor=222426" alt="Verified on a local Subtensor chain" />
   <img src="https://img.shields.io/badge/testnet-coming_soon-a29e96?style=flat-square&labelColor=222426" alt="Testnet coming soon" />
-  <img src="https://img.shields.io/badge/tests-52_passing-a8dcc0?style=flat-square&labelColor=222426" alt="52 tests passing" />
+  <img src="https://img.shields.io/badge/tests-59_passing-a8dcc0?style=flat-square&labelColor=222426" alt="59 tests passing" />
   <img src="https://img.shields.io/badge/cheaters_paid_on_chain-0-a8dcc0?style=flat-square&labelColor=222426" alt="Cheating miners paid on chain: 0" />
   <img src="https://img.shields.io/badge/python-3.10+-9fd3d0?style=flat-square&labelColor=222426" alt="Python 3.10+" />
 </p>
@@ -103,7 +103,7 @@ For every rule, see [scoring](docs/DETAILS.md#scoring-no-llm-in-the-loop-so-it-c
 | Can a validator fake a round? | Both on-chain rounds pass `tickmark verify`. The answer key matches the hash committed before the round, and the crown and u16 weights recompute exactly | `python -m tickmark verify proof/localnet/receipts/v1/round_3360.json` |
 | What is each defence worth? | 1,200 sandboxed runs, with one defence off at a time. When only cheaters compete, the full mechanism pays them **12%** and burns the rest. Without the burn they take 100%; without disguise, 42%; without the copy guard, 37% | [Ablation](docs/ABLATION.md) · `python sim/ablation.py` |
 | Does it find real errors? | With an LLM, yes. On 26 real errors from Enron's spreadsheets, Claude-based agents rank the fault first in **12–13 of 26**; the free linter does in 4. Rule-based agents alone are no better than the linter |  [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
-| Is it tested? | 52 tests | `python -m pytest tests` |
+| Is it tested? | 59 tests | `python -m pytest tests` |
 
 ## Quick start
 
@@ -152,9 +152,13 @@ Subtensor chain in Docker.
   ([LLM scorecard](docs/DESIGN.md#llm-scorecard-24-tasks-seed-21-claude-opus-55)).
 - A hard tier (large operating models, semantic errors) is built. Within the validator's token
   budget the reference agent scores 1.000 and a whole-sheet Claude call 0, but with five times the
-  tokens the single call also solves it: it tests efficiency, not deeper reasoning. Planting
-  errors into real-world workbooks is next
+  tokens the single call also solves it: it tests efficiency, not deeper reasoning
   ([hard tier](docs/DESIGN.md#hard-tier---tier-hard-12-tasks-seed-21-claude-opus-55)).
+- Task difficulty follows the champion: standard → hard → real workbooks, one tier up after
+  three rounds in which the champion fully solves 80% of the tasks. On real workbooks the task
+  still beats a frontier model: with five times the tokens one Claude call fixes 7 of 12, the
+  reference agent also fixes 7 with half the false alarms, and the linter fixes 0
+  ([real tier](docs/DESIGN.md#real-tier-and-the-tier-ladder---tier-real-12-tasks-seed-21-claude-opus-55)).
 - Claude for Excel's audit skill can't be called through the API; comparing against it is a
   manual run, not done yet.
 - Selling audits through Bittensor's Subnet Services (paid in Gamma, with an MCP endpoint) is

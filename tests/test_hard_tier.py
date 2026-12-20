@@ -92,3 +92,58 @@ def test_compact_view_keeps_input_labels_and_fits(op_wb):
     view = compact_view(op_wb)
     assert "Annual salary per head" in view and "Tax rate" in view
     assert len(view) // 4 < 4000                            # fits a 12k-token run with room to answer
+
+
+# --- tier ladder ------------------------------------------------------------------------------
+
+from tickmark import tiers  # noqa: E402
+from tickmark.arena import ArenaState  # noqa: E402
+from tickmark.models import loan, var_model  # noqa: E402
+
+
+def test_tier_climbs_only_after_a_saturated_streak():
+    t, s = "standard", 0
+    for _ in range(tiers.STREAK - 1):
+        t, s, up = tiers.update(t, s, 1.0, has_pool=True)
+        assert t == "standard" and not up
+    t, s, up = tiers.update(t, s, 1.0, has_pool=True)
+    assert (t, s, up) == ("hard", 0, True)
+
+
+def test_one_unsaturated_round_resets_the_streak():
+    t, s, _ = tiers.update("standard", tiers.STREAK - 1, 0.5, has_pool=False)
+    assert (t, s) == ("standard", 0)
+
+
+def test_tier_never_passes_the_top_or_needs_a_missing_pool():
+    assert tiers.update("hard", tiers.STREAK, 1.0, has_pool=False)[0] == "hard"     # no pool: hard is the top
+    assert tiers.update("real", tiers.STREAK, 1.0, has_pool=True)[0] == "real"
+
+
+def test_solved_share_counts_fully_solved_tasks():
+    assert tiers.solved_share([[1.0, 1], [0.95, 1], [0.4, 1], [0.0, 1]]) == 0.5
+    assert tiers.solved_share([]) == 0.0
+
+
+def test_old_state_files_load_at_the_standard_tier(tmp_path):
+    p = tmp_path / "state.json"
+    p.write_text('{"champion_uid": 3, "champion_sha": "ab", "evaluated": {}, "round": 7}')
+    st = ArenaState.load(str(p))
+    assert (st.tier, st.tier_streak, st.round) == ("standard", 0, 7)
+
+
+def test_real_tier_needs_a_pool(tmp_path):
+    with pytest.raises(ValueError):
+        make_round(1, 1, str(tmp_path), tier="real")
+
+
+def test_real_tier_builds_every_task_from_the_pool(tmp_path):
+    pool = []
+    for i, gen in enumerate([loan, var_model]):
+        p = str(tmp_path / f"pool{i}.xlsx")
+        gen(random.Random(i), p)
+        pool.append(p)
+    ts = make_round(4, 2, str(tmp_path / "round"), tier="real", pool=pool)
+    assert ts and all(t.model.startswith("pool:") for t in ts)
+    for t in ts:
+        assert t.mutation["impact"] > 1e-4

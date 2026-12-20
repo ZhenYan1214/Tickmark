@@ -162,6 +162,40 @@ What this says:
   next tier plants errors into real-world pool workbooks (`make_round(pool=...)`), with more than
   one error and more decoys per workbook.
 
+### Real tier and the tier ladder (`--tier real`, 12 tasks, seed 21, Claude Opus 5.5)
+
+`python sim/run_round.py --tier real --pool <dir> --tasks 12 --seed 21 --budget 60000`.
+Every base workbook comes from the pool: here the 19 Enron workbooks Tickmark can recalculate
+(kept private; only these aggregates are published). Every error type is drawn, standard and
+semantic. Real workbooks bring their own decoys: odd but intended formulas, and errors of their
+own, which the clean twin keeps too, so flagging them earns nothing and costs nothing. To find
+the ceiling, the token cap was five times the validator's.
+
+| Agent | Exact cell found | Verified fix | False alarms | Score |
+|---|---|---|---|---|
+| Linter | 0 | 0 | 9 | 0.000 |
+| Rules + finance knowledge | 0 | 0 | 10 | 0.000 |
+| One Claude call on the whole sheet | 7 | 7 | 6 | 0.377 |
+| Reference agent | 7 | 7 | 3 | **0.489** |
+
+What this says:
+
+- **Real workbooks still have headroom.** With five times the tokens, a frontier model fixes 7
+  of 12. Four tasks beat both Claude agents: a sign flip filled down a row, a reference moved
+  to the next row, a SUM replaced by an AVERAGE, and an input entered in the wrong unit.
+- **The tier ranks agents.** Each Claude agent solved one task the other missed, and the
+  reference agent made half the false alarms, so it leads by 0.11.
+
+**The ladder** (`tickmark/tiers.py`): standard → hard → real.
+
+- When the champion fully solves at least 80% of a round's tasks for 3 rounds in a row, the
+  validator moves one tier up. It never moves down: easier tasks would only pay for what the
+  subnet has already learned.
+- `TICKMARK_TIER` pins a tier. `TICKMARK_POOL` adds real workbooks; without it, hard is the top.
+- The tier, the champion's solved share and the next tier go into every round's log line.
+- Cost: building a real task takes about 3 minutes, so 12 real tasks take about 35 minutes, well
+  inside the 72-minute round.
+
 ### Ablation (`sim/ablation.py`, details in ABLATION.md)
 
 With every defence on, a round where only cheaters compete pays them 12% and burns the rest.
@@ -202,7 +236,7 @@ aggregates are published.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
 - Deterministic: tasks derive from a seed; the same seed gives the same round.
-- Tests (`tests/`, 52 passing) assert the claims above: twins differ only at planted
+- Tests (`tests/`, 59 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
   scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
@@ -299,7 +333,9 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 - Workbooks using functions the `formulas` library doesn't support are skipped.
 - Task difficulty: one Claude call already fixes 22 of 24 synthetic tasks. The hard tier
   (large models, semantic errors) separates agents only by efficiency within the token budget;
-  given enough tokens a single call solves it too. Real-world pool workbooks are the next tier.
+  given enough tokens a single call solves it too. The real tier still has headroom (a single
+  call fixes 7 of 12 with five times the tokens), and the ladder moves there once a champion
+  saturates the tier below.
 - Reference champion: now Claude-first and slightly ahead of a single Claude call on synthetic
   tasks (0.913 vs 0.870–0.890), but the margin is within noise; a harder task tier is what will
   show whether competition adds more.

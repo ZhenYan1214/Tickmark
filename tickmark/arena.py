@@ -76,6 +76,8 @@ class ArenaState:
     champion_sha: str | None = None
     evaluated: dict = field(default_factory=dict)     # sha -> {"uid", "score", "block", "round"}
     round: int = 0
+    tier: str = "standard"                            # task tier of the next round (tiers.py)
+    tier_streak: int = 0                              # rounds in a row the champion saturated it
 
     def save(self, path: str) -> None:
         with open(path, "w", encoding="utf8") as f:
@@ -166,6 +168,7 @@ def settle(state: ArenaState, current: dict[int, str], lineup: list[dict],
     """
     rnd = state.round + 1
     new = ArenaState(state.champion_uid, state.champion_sha, {k: dict(v) for k, v in state.evaluated.items()}, rnd)
+    new.tier, new.tier_streak = state.tier, state.tier_streak
     for a in lineup:
         new.evaluated[a["sha256"]] = {"uid": a["uid"], "score": scores.get(a["uid"], 0.0),
                                       "block": a["commit_block"], "round": rnd}

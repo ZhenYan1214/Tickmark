@@ -44,7 +44,7 @@ def main():
     ap.add_argument("--ops", nargs="*", default=None)
     ap.add_argument("--models", nargs="*", default=None)
     ap.add_argument("--no-disguise", action="store_true")
-    ap.add_argument("--tier", default="standard", choices=["standard", "hard"])
+    ap.add_argument("--tier", default="standard", choices=["standard", "hard", "real"])
     ap.add_argument("--pool", default=None, help="directory of private/real-world base workbooks")
     ap.add_argument("--out", default=os.path.join(ROOT, ".scratch", "round"))
     ap.add_argument("--budget", type=int, default=None, help="LLM tokens per agent run (default: the validator's)")

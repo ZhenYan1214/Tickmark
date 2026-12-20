@@ -7,7 +7,7 @@ verify. Tickmark is a Bittensor subnet where miners compete to find, and provabl
 planted in real financial models: mutation testing for spreadsheets. They are paid only for what a free linter can't catch,
 in proportion to how much money the error moves.
 
-> Status: mechanism and product run end to end (52 tests), including on a local Subtensor chain
+> Status: mechanism and product run end to end (59 tests), including on a local Subtensor chain
 > ([proof/localnet](../proof/localnet/README.md)). Testnet deployment: _pending_.
 
 ## See it in 30 seconds: the London Whale
