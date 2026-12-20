@@ -1,6 +1,7 @@
 """Reference miner (the first champion): LLM first, verified by recalculation.
 
-1. With an LLM: show it every cell and ask for the error and its fix. Its findings lead.
+1. With an LLM: show it every cell (on a large model, the compact view, where a copied row is
+   one line) and ask for the error and its fix. Its findings lead.
 2. self_check: apply each fix, filled down its run, recalculate; drop fixes that break the
    model, and move fixes that change nothing to the end.
 3. Hand-written finance rules only break ties (a cell both flag moves up). They are not
@@ -14,7 +15,7 @@ import os
 import re
 import urllib.request
 
-from tickmark.agentkit import cell_dump, parse_cell, self_check
+from tickmark.agentkit import cell_dump, compact_view, parse_cell, self_check
 from tickmark.refs import Book
 
 PROMPT = """You audit a financial model. At most one error may have been introduced: a wrong
@@ -24,7 +25,8 @@ as a whole number (8 instead of 0.08). It may sit in one cell or in a whole copi
 still looks consistent row by row, so judge whether each formula is right, not only whether it
 matches its neighbours. The model may also be correct: then reply [].
 
-Lines are: cell | label | formula or value | computed value.
+Lines are: cell | label | formula or value | computed value. A line "A..B | label | COPIED xN:
+formula" is one formula filled from A to B; "DATA n=..." is a block of plain numbers.
 Reply with JSON only, most likely first, at most {k} items:
 [{{"cell": "Sheet!A1", "fix": "=corrected formula, or a number", "why": "..."}}]
 
@@ -45,6 +47,13 @@ def _rules(path):
     return mod.audit(path, k=10)
 
 
+def _view(path, max_chars=24_000):
+    """Every cell when it fits the run's token budget; on a large model the compact view, where a
+    copied row is one line, so the whole model still fits."""
+    full = cell_dump(path, max_cells=100_000)
+    return full if len(full) <= max_chars else compact_view(path)
+
+
 def _llm(path, k):
     """The LLM's findings; [] if it answered that nothing is wrong; None if there is no usable
     answer (no LLM configured, network or budget failure, unreadable reply)."""
@@ -52,7 +61,7 @@ def _llm(path, k):
     if not url or not key:
         return None
     body = json.dumps({"model": os.environ.get("TICKMARK_LLM_MODEL", ""), "temperature": 0, "max_tokens": 2000,
-                       "messages": [{"role": "user", "content": PROMPT.format(k=k, view=cell_dump(path))}]}).encode()
+                       "messages": [{"role": "user", "content": PROMPT.format(k=k, view=_view(path))}]}).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
     try:
         with urllib.request.urlopen(req, timeout=150) as r:

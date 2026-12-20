@@ -224,3 +224,120 @@ def portfolio(rng: random.Random, path: str) -> None:
 
 
 GENERATORS = {"dcf": dcf, "loan": loan, "var": var_model, "cash_plan": cash_plan, "portfolio": portfolio}
+
+def operating_model(rng: random.Random, path: str) -> None:
+    """Hard tier: a monthly operating model, 3-5 product lines over 24 or 36 months, with a P&L,
+    cash and an annual summary (about 1,000-1,600 cells). Several lines need an annual figure
+    turned monthly (/12, ^(1/12)), totals add separate product blocks, and tax is floored at zero
+    with MAX(0, ...): unusual-looking but correct, so a careless auditor flags it."""
+    wb = openpyxl.Workbook()
+    k = rng.randint(3, 5)
+    months = rng.choice([24, 36])
+    names = rng.sample(["Core", "Premium", "Services", "Licences", "Hardware", "Support", "Online"], k)
+    rows = []
+    for n in names:
+        rows += [(f"Units month 1 - {n}", float(rng.choice([400, 900, 2500, 6000]) + rng.randint(0, 99)), "#,##0"),
+                 (f"Annual unit growth - {n}", round(rng.uniform(0.05, 0.4), 3), "0.0%"),
+                 (f"Price - {n}", float(rng.choice([12, 35, 80, 240, 900])) + rng.randint(0, 9) * 0.5, "#,##0.00"),
+                 (f"COGS % revenue - {n}", round(rng.uniform(0.25, 0.65), 3), "0.0%")]
+    rows += [("Annual price increase", round(rng.uniform(0.01, 0.06), 3), "0.0%"),
+             ("Annual salary per head", float(rng.choice([42_000, 60_000, 85_000, 110_000])), "#,##0"),
+             ("Rent per month", float(rng.choice([4_000, 9_000, 20_000])), "#,##0"),
+             ("Marketing % revenue", round(rng.uniform(0.03, 0.12), 3), "0.0%"),
+             ("Capex per month", float(rng.choice([5_000, 15_000, 40_000])), "#,##0"),
+             ("Useful life (years)", rng.choice([3, 4, 5]), "0"),
+             ("Debt", float(rng.choice([200_000, 750_000, 2_000_000])), "#,##0"),
+             ("Annual interest rate", round(rng.uniform(0.04, 0.11), 4), "0.00%"),
+             ("Tax rate", rng.choice([0.19, 0.21, 0.25, 0.3]), "0.0%"),
+             ("Opening cash", float(rng.choice([100_000, 400_000, 1_200_000])), "#,##0")]
+    a = _inputs_sheet(wb, "Inputs", rows, r0=3)
+    c0 = 3
+    cols = [L(c0 + i) for i in range(months)]
+
+    seg = wb.create_sheet("Segments")
+    seg["A2"], seg["A3"] = "Month", "Year"
+    for i, c in enumerate(cols):
+        seg[f"{c}2"], seg[f"{c}3"] = i + 1, i // 12 + 1
+    r = 5
+    rev_rows, cogs_rows = [], []
+    for n in names:
+        seg[f"A{r}"] = n
+        R = {"Units": r + 1, "Price": r + 2, "Revenue": r + 3, "COGS": r + 4}
+        for lbl, row in R.items():
+            seg[f"A{row}"] = lbl
+        for i, c in enumerate(cols):
+            p = cols[i - 1] if i else None
+            seg[f"{c}{R['Units']}"] = (f"={a['Units month 1 - ' + n]}" if i == 0 else
+                                       f"={p}{R['Units']}*(1+{a['Annual unit growth - ' + n]})^(1/12)")
+            seg[f"{c}{R['Price']}"] = f"={a['Price - ' + n]}*(1+{a['Annual price increase']})^({c}$3-1)"
+            seg[f"{c}{R['Revenue']}"] = f"={c}{R['Units']}*{c}{R['Price']}"
+            seg[f"{c}{R['COGS']}"] = f"={c}{R['Revenue']}*{a['COGS % revenue - ' + n]}"
+        rev_rows.append(R["Revenue"])
+        cogs_rows.append(R["COGS"])
+        r += 6
+    tr, tc = r, r + 1
+    seg[f"A{tr}"], seg[f"A{tc}"] = "Total revenue", "Total COGS"
+    for c in cols:
+        seg[f"{c}{tr}"] = "=" + "+".join(f"{c}{x}" for x in rev_rows)
+        seg[f"{c}{tc}"] = "=" + "+".join(f"{c}{x}" for x in cogs_rows)
+
+    pl = wb.create_sheet("P&L")
+    lines = ["Month", "Revenue", "COGS", "Gross profit", "Headcount", "Salaries", "Rent", "Marketing",
+             "Total opex", "EBITDA", "Capex", "Depreciation", "EBIT", "Interest", "Profit before tax",
+             "Tax", "Net income", "Opening cash", "Cash flow", "Closing cash"]
+    P = {n: 2 + i for i, n in enumerate(lines)}
+    for n, row in P.items():
+        pl[f"A{row}"] = n
+    heads = float(rng.randint(6, 20))
+    first = cols[0]
+    for i, c in enumerate(cols):
+        p = cols[i - 1] if i else None
+        if i and i % 3 == 0:
+            heads += rng.choice([0, 1, 1, 2])
+        pl[f"{c}{P['Month']}"] = i + 1
+        pl[f"{c}{P['Revenue']}"] = f"=Segments!{c}{tr}"
+        pl[f"{c}{P['COGS']}"] = f"=Segments!{c}{tc}"
+        pl[f"{c}{P['Gross profit']}"] = f"={c}{P['Revenue']}-{c}{P['COGS']}"
+        pl[f"{c}{P['Headcount']}"] = heads
+        pl[f"{c}{P['Salaries']}"] = f"={c}{P['Headcount']}*{a['Annual salary per head']}/12"
+        pl[f"{c}{P['Rent']}"] = f"={a['Rent per month']}"
+        pl[f"{c}{P['Marketing']}"] = f"={c}{P['Revenue']}*{a['Marketing % revenue']}"
+        pl[f"{c}{P['Total opex']}"] = f"=SUM({c}{P['Salaries']}:{c}{P['Marketing']})"
+        pl[f"{c}{P['EBITDA']}"] = f"={c}{P['Gross profit']}-{c}{P['Total opex']}"
+        pl[f"{c}{P['Capex']}"] = f"={a['Capex per month']}"
+        pl[f"{c}{P['Depreciation']}"] = f"=SUM(${first}{P['Capex']}:{c}{P['Capex']})/({a['Useful life (years)']}*12)"
+        pl[f"{c}{P['EBIT']}"] = f"={c}{P['EBITDA']}-{c}{P['Depreciation']}"
+        pl[f"{c}{P['Interest']}"] = f"={a['Debt']}*{a['Annual interest rate']}/12"
+        pl[f"{c}{P['Profit before tax']}"] = f"={c}{P['EBIT']}-{c}{P['Interest']}"
+        pl[f"{c}{P['Tax']}"] = f"=MAX(0,{c}{P['Profit before tax']}*{a['Tax rate']})"
+        pl[f"{c}{P['Net income']}"] = f"={c}{P['Profit before tax']}-{c}{P['Tax']}"
+        pl[f"{c}{P['Opening cash']}"] = (f"={a['Opening cash']}" if i == 0 else f"={p}{P['Closing cash']}")
+        pl[f"{c}{P['Cash flow']}"] = f"={c}{P['Net income']}+{c}{P['Depreciation']}-{c}{P['Capex']}"
+        pl[f"{c}{P['Closing cash']}"] = f"={c}{P['Opening cash']}+{c}{P['Cash flow']}"
+
+    sm = wb.create_sheet("Summary")
+    years = months // 12
+    sm["A2"] = "Year"
+    labels = ["Revenue", "EBITDA", "Net income", "EBITDA margin", "Year-end cash"]
+    S = {n: 3 + i for i, n in enumerate(labels)}
+    for n, row in S.items():
+        sm[f"A{row}"] = n
+    for y in range(years):
+        c = L(2 + y)
+        a0, a1 = cols[12 * y], cols[12 * y + 11]
+        sm[f"{c}2"] = y + 1
+        sm[f"{c}{S['Revenue']}"] = f"=SUM('P&L'!{a0}{P['Revenue']}:{a1}{P['Revenue']})"
+        sm[f"{c}{S['EBITDA']}"] = f"=SUM('P&L'!{a0}{P['EBITDA']}:{a1}{P['EBITDA']})"
+        sm[f"{c}{S['Net income']}"] = f"=SUM('P&L'!{a0}{P['Net income']}:{a1}{P['Net income']})"
+        sm[f"{c}{S['EBITDA margin']}"] = f"={c}{S['EBITDA']}/{c}{S['Revenue']}"
+        sm[f"{c}{S['Year-end cash']}"] = f"='P&L'!{a1}{P['Closing cash']}"
+    t = S["Year-end cash"] + 2
+    lastc = L(1 + years)
+    sm[f"A{t}"], sm[f"B{t}"] = "Total net income", f"=SUM(B{S['Net income']}:{lastc}{S['Net income']})"
+    sm[f"A{t + 1}"], sm[f"B{t + 1}"] = "Lowest closing cash", f"=MIN('P&L'!{first}{P['Closing cash']}:{cols[-1]}{P['Closing cash']})"
+    save_normalized(wb, path)
+
+
+# Hard tier generators live apart from GENERATORS, so standard rounds (and every published
+# number from them) stay byte-identical.
+HARD_GENERATORS = {"operating": operating_model}

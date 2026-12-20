@@ -27,7 +27,7 @@ items, most likely first. If nothing looks wrong, reply [].
 {dump}"""
 
 
-def dump(path, max_cells=600):
+def dump(path, max_cells=100_000):
     b = Book.load(path)
     calc = Calc(path)
     vals = calc.run(sorted(b.formulas))

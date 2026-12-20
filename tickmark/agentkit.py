@@ -71,14 +71,22 @@ def compact_view(path: str, max_lines: int = 400) -> str:
             elif k in book.formulas:
                 lines.append(f"{k} | {book.label_for(k)} | {book.formulas[k]} | {_fmt(vals.get(k))}")
             else:
-                # collapse a vertical block of numbers into one line
+                # Collapse a block of numbers under one label into one line: a data column under
+                # a header, or a row of constants (months, headcount). Inputs that each carry
+                # their own label stay one per line: the label is what an auditor needs.
                 row, col = _row_col(k)
+                lbl = book.label_for(k)
                 block = [k]
-                while True:
-                    nxt = refs.key(s, f"{refs.get_column_letter(col)}{row + len(block)}")
-                    if nxt in book.constants and nxt not in book.formulas:
-                        block.append(nxt)
-                    else:
+                for dr, dc in ((1, 0), (0, 1)):
+                    block = [k]
+                    while True:
+                        nxt = refs.key(s, f"{refs.get_column_letter(col + dc * len(block))}{row + dr * len(block)}")
+                        if nxt in book.constants and nxt not in book.formulas and nxt not in done \
+                                and book.label_for(nxt) == lbl:
+                            block.append(nxt)
+                        else:
+                            break
+                    if len(block) >= 4:
                         break
                 if len(block) >= 4:
                     done.update(block)

@@ -136,6 +136,32 @@ What this says:
   apart is within run-to-run noise.
 - **Cost:** about $2.2–2.5 per 96-call run (278k–433k input and 39k–56k output tokens).
 
+### Hard tier (`--tier hard`, 12 tasks, seed 21, Claude Opus 5.5)
+
+`python sim/run_round.py --tier hard --tasks 12 --seed 21` (validators: `TICKMARK_TIER=hard`).
+Large monthly operating models (900–1,600 cells: product lines, P&L, cash, annual summary) and
+semantic errors that stay consistent along a row: a dropped `/12`, a lookalike input (Capex
+driven by the wrong rate), a forgotten product line in a total, a reference to another line.
+Unusual but correct formulas (tax floored with `MAX(0, ...)`) act as decoys.
+
+| LLM budget per run | Agent | Exact cell found | Verified fix | False alarms | Score |
+|---|---|---|---|---|---|
+| 12k tokens (the validator's) | Linter | 1 | 1 | 38 | 0.000 |
+| | Rules + finance knowledge | 0 | 0 | 36 | 0.000 |
+| | One Claude call on the whole sheet | 0 | 0 | 0 | 0.000 (prompt exceeds the budget) |
+| | Reference agent (compact view: a copied row is one line) | 12 | 12 | 0 | **1.000** |
+| 60k tokens | One Claude call on the whole sheet | 12 | 12 | 0 | 0.947 |
+
+What this says:
+
+- **The hard tier rewards efficiency, not deeper reasoning.** Within the validator's budget only
+  an agent that reads selectively scores. Given five times the tokens, a single call also finds
+  every error, at about $0.22 per file against about $0.04 for the reference agent.
+- **These semantic errors are not hard for a frontier model once it sees the model.** Real
+  headroom is in real workbooks: on the Enron corpus about half the faults are still missed. The
+  next tier plants errors into real-world pool workbooks (`make_round(pool=...)`), with more than
+  one error and more decoys per workbook.
+
 ### Ablation (`sim/ablation.py`, details in ABLATION.md)
 
 With every defence on, a round where only cheaters compete pays them 12% and burns the rest.
@@ -176,7 +202,7 @@ aggregates are published.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
 - Deterministic: tasks derive from a seed; the same seed gives the same round.
-- Tests (`tests/`, 43 passing) assert the claims above: twins differ only at planted
+- Tests (`tests/`, 52 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
   scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
@@ -271,8 +297,9 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 - The sandbox is a subprocess locally; validators must run it in a container with no
   network except the LLM proxy.
 - Workbooks using functions the `formulas` library doesn't support are skipped.
-- Task difficulty: one Claude call already fixes 22 of 24 synthetic tasks, so a harder task
-  tier is needed before the competition can rank strong agents.
+- Task difficulty: one Claude call already fixes 22 of 24 synthetic tasks. The hard tier
+  (large models, semantic errors) separates agents only by efficiency within the token budget;
+  given enough tokens a single call solves it too. Real-world pool workbooks are the next tier.
 - Reference champion: now Claude-first and slightly ahead of a single Claude call on synthetic
   tasks (0.913 vs 0.870–0.890), but the margin is within noise; a harder task tier is what will
   show whether competition adds more.

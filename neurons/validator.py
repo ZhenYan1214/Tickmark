@@ -111,7 +111,8 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
 
     workdir = tempfile.mkdtemp(prefix=f"tm_round_{round_block}_")
     try:
-        tasks = make_round(seed, n_tasks, workdir)
+        tier = os.environ.get("TICKMARK_TIER", "standard")      # "hard": large models, semantic errors
+        tasks = make_round(seed, n_tasks, workdir, tier=tier)
         nonce = receipt.new_nonce()
         digest = receipt.answer_digest(receipt.answer_key(tasks), nonce)
         answer_tx = None if dry_run else chain.set_commitment(
@@ -145,7 +146,7 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
 
     line = {
         "ts": round(t0, 1), "network": network, "netuid": netuid,
-        "round_block": round_block, "block_hash": block_hash, "seed": seed, "salted": bool(salt),
+        "round_block": round_block, "block_hash": block_hash, "seed": seed, "salted": bool(salt), "tier": tier,
         "n_tasks": len(tasks), "tasks": [{"id": t.task_id, "model": t.model, "op": t.mutation.get("op")} for t in tasks],
         "agents": {a.uid: a.sha256[:16] for a in agents}, "rejected": rejected,
         "copies": report["copies"], "ran": report["ran"], "scores": report["scores"],

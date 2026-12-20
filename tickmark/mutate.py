@@ -114,6 +114,106 @@ OPERATORS = {
 }
 
 
+def op_drop_annualization(f, sheet, cell, book, rng):
+    """An annual figure used as a monthly one: drop a '/12' (salary/12, rate/12, ^(1/12))."""
+    items = refs.tokens(f)
+    for i in range(len(items) - 1):
+        a, b = items[i], items[i + 1]
+        if a.type == Token.OP_IN and a.value == "/" and b.type == Token.OPERAND and b.value == "12":
+            return refs.render(items[:i] + items[i + 2:])
+    return None
+
+
+def op_wrong_driver(f, sheet, cell, book, rng):
+    """An anchored input swapped for a lookalike input: Capex driven by 'D&A %' instead of
+    'Capex %'. Same kind of number (both rates, or both amounts), so the result looks sane."""
+    items = refs.tokens(f)
+    used = set()
+    anchored = []
+    for t in items:
+        if t.type == Token.OPERAND and t.subtype == Token.RANGE and ":" not in t.value and "$" in t.value:
+            s, addr = refs._split_sheet(t.value, sheet)
+            k = refs.key(s, addr.replace("$", ""))
+            used.add(k)
+            if k in book.constants and k in book.dep:
+                anchored.append((t, s, k))
+    rng.shuffle(anchored)
+    inputs = set(book.inputs)
+    for t, s, k in anchored:
+        v = book.constants[k]
+        if not isinstance(v, (int, float)) or v == 0:
+            continue
+        rate = 0 < abs(v) < 1
+        alts = [x for x in inputs if x != k and x not in used and split_key(x)[0] == s
+                and isinstance(book.constants[x], (int, float)) and book.constants[x] != 0
+                and (0 < abs(book.constants[x]) < 1) == rate
+                and (rate or 0.2 <= abs(book.constants[x] / v) <= 5)]
+        if not alts:
+            continue
+        alt = rng.choice(sorted(alts))
+        prefix = t.value.rsplit("!", 1)[0] + "!" if "!" in t.value else ""
+        p = refs._parse_cell(split_key(alt)[1])
+        t.value = prefix + refs._fmt_cell(True, p[1], True, p[3])
+        return refs.render(items)
+    return None
+
+
+def op_omit_term(f, sheet, cell, book, rng):
+    """A total that leaves out one of three or more added blocks (a forgotten product line)."""
+    items = refs.tokens(f)
+    depth, plus = 0, []
+    for i, t in enumerate(items):
+        if t.subtype == Token.OPEN:
+            depth += 1
+        elif t.subtype == Token.CLOSE:
+            depth -= 1
+        elif depth == 0 and t.type == Token.OP_IN and t.value == "+":
+            plus.append(i)
+    if len(plus) < 2:
+        return None
+    bounds = [-1] + plus + [len(items)]
+    j = rng.randrange(1, len(bounds) - 1)          # drop a term that is not the first
+    lo, hi = bounds[j], bounds[j + 1]
+    return refs.render(items[:lo] + items[hi:])
+
+
+def op_wrong_row(f, sheet, cell, book, rng):
+    """A reference moved to another line of the same column two or more rows away: tax on
+    revenue instead of profit before tax. Unlike shift_reference it skips the neighbours."""
+    items = refs.tokens(f)
+    singles = [t for t in items if t.type == Token.OPERAND and t.subtype == Token.RANGE and ":" not in t.value]
+    rng.shuffle(singles)
+    down = book.downstream(cell)
+    for t in singles:
+        s, addr = refs._split_sheet(t.value, sheet)
+        p = refs._parse_cell(addr)
+        if p is None or p[2]:
+            continue
+        ca, c, ra, r = p
+        rows = [nr for nr in range(max(1, r - 12), r + 13) if abs(nr - r) >= 2]
+        rng.shuffle(rows)
+        for nr in rows:
+            target = refs.key(s, refs._fmt_cell(False, c, False, nr))
+            if target == cell or target in down or target not in book.formulas:
+                continue
+            t.value = (t.value.rsplit("!", 1)[0] + "!" if "!" in t.value else "") + refs._fmt_cell(ca, c, ra, nr)
+            return refs.render(items)
+    return None
+
+
+# Hard tier operators: each change looks locally plausible and stays consistent along a row,
+# so only reading what the model means reveals it. Kept out of OPERATORS so standard rounds
+# (and every published number from them) are unchanged.
+SEMANTIC = {
+    "drop_annualization": op_drop_annualization,
+    "wrong_driver": op_wrong_driver,
+    "omit_term": op_omit_term,
+    "wrong_row": op_wrong_row,
+}
+FILLED_SEMANTIC = {f"filled_{op}": op for op in SEMANTIC}
+HARD_OPS = list(SEMANTIC) + list(FILLED_SEMANTIC) + ["filled_shift_reference", "filled_wrong_aggregate"]
+
+
 FILLABLE = ("wrong_aggregate", "sign_flip", "shift_reference")
 FILLED = {f"filled_{op}": op for op in FILLABLE}
 SPECIAL = ("filled_lost_anchor", "input_unit_slip")
@@ -247,14 +347,15 @@ def _propose(op, book, calc, rng, all_runs):
             return None
         k = next(iter(changes))
         return changes, k, book.constants[k]
-    if op in FILLED:
+    if op in FILLED or op in FILLED_SEMANTIC:
         if not all_runs:
             return None
         run = rng.choice(all_runs)
         first = run[0]
         sheet, coord = split_key(first)
         f = book.formulas[first]
-        new_first = OPERATORS[FILLED[op]](f, sheet, first, book, rng)
+        base_op = FILLED.get(op) or FILLED_SEMANTIC[op]
+        new_first = {**OPERATORS, **SEMANTIC}[base_op](f, sheet, first, book, rng)
         if new_first is None or new_first == f:
             return None
         changes = {first: new_first}
@@ -264,7 +365,7 @@ def _propose(op, book, calc, rng, all_runs):
     cell = rng.choice(sorted(book.formulas))
     sheet, _ = split_key(cell)
     f = book.formulas[cell]
-    fn = OPERATORS[op]
+    fn = {**OPERATORS, **SEMANTIC}[op]
     new = fn(f, sheet, cell, book, rng, calc=calc) if op == "stale_hardcode" else fn(f, sheet, cell, book, rng)
     if new is None or new == f:
         return None

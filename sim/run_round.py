@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--ops", nargs="*", default=None)
     ap.add_argument("--models", nargs="*", default=None)
     ap.add_argument("--no-disguise", action="store_true")
+    ap.add_argument("--tier", default="standard", choices=["standard", "hard"])
     ap.add_argument("--pool", default=None, help="directory of private/real-world base workbooks")
     ap.add_argument("--out", default=os.path.join(ROOT, ".scratch", "round"))
     ap.add_argument("--budget", type=int, default=None, help="LLM tokens per agent run (default: the validator's)")
@@ -60,7 +61,7 @@ def main():
         pool = load_pool(a.pool)
         print(f"[pool] {len(pool)} usable workbooks in {a.pool}")
     tasks = make_round(a.seed, a.tasks, a.out, models=a.models, ops=a.ops, use_disguise=not a.no_disguise,
-                       pool=pool)
+                       pool=pool, tier=a.tier)
     print(f"[round] {len(tasks)} tasks in {time.time() - t0:.0f}s")
     for t in tasks:
         m = t.mutation

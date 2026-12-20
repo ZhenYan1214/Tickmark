@@ -14,8 +14,8 @@ import shutil
 from dataclasses import asdict, dataclass
 
 from .disguise import disguise
-from .models import GENERATORS
-from .mutate import ALL_OPS, Mutation, plant
+from .models import GENERATORS, HARD_GENERATORS
+from .mutate import ALL_OPS, HARD_OPS, Mutation, plant
 from . import linter
 
 
@@ -39,12 +39,21 @@ def round_seed(block_hash: str, corpus_commit: str = "tickmark-pool-v0", salt: s
 
 def make_round(seed: int, n_tasks: int, workdir: str, models: list[str] | None = None,
                ops: list[str] | None = None, use_disguise: bool = True, hard: bool = True,
-               pool: list[str] | None = None, pool_share: float = 0.5) -> list[Task]:
+               pool: list[str] | None = None, pool_share: float = 0.5, tier: str = "standard") -> list[Task]:
     """hard=True keeps only errors the free linter misses: the subnet pays for intelligence,
-    so tasks a rule engine solves would only waste miners' and validators' compute."""
+    so tasks a rule engine solves would only waste miners' and validators' compute.
+
+    tier="hard" draws large monthly operating models (about 1,000-1,600 cells, more than a
+    per-run LLM budget can read cell by cell) and semantic errors that stay consistent along a
+    row (a dropped /12, a lookalike input, a forgotten product line, a reference to another
+    line). Standard rounds are unchanged by it."""
+    if tier not in ("standard", "hard"):
+        raise ValueError(f"unknown tier {tier!r}")
     os.makedirs(workdir, exist_ok=True)
     rng = random.Random(seed)
-    models = models or sorted(GENERATORS)
+    gens = HARD_GENERATORS if tier == "hard" else GENERATORS
+    models = models or sorted(gens)
+    ops = ops or (HARD_OPS if tier == "hard" else None)
     tasks: list[Task] = []
     attempts = 0
     while len(tasks) < n_tasks and attempts < n_tasks * 5:
@@ -59,7 +68,7 @@ def make_round(seed: int, n_tasks: int, workdir: str, models: list[str] | None =
             shutil.copy(src, base)
         else:
             name = rng.choice(models)
-            GENERATORS[name](random.Random(rng.randrange(1 << 31)), base)
+            gens[name](random.Random(rng.randrange(1 << 31)), base)
         if use_disguise:
             info = disguise(base, clean, rng)
         else:
