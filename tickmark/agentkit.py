@@ -3,6 +3,7 @@
 compact_view(path)  a token-cheap text view of a workbook: copied-formula runs collapse to
                     one line in R1C1 form, data columns to a summary. A whole column written
                     wrong (the London Whale) becomes one visible line instead of 30 lookalikes.
+cell_dump(path)     every non-empty cell as "cell | label | content | value", in sheet order.
 run_of(book, cell)  the run of copied formulas a cell belongs to.
 self_check(...)     apply each candidate fix (filled down its run); drop fixes that do not
                     recalculate or break the model; measure how far each moves the outputs.
@@ -90,6 +91,23 @@ def compact_view(path: str, max_lines: int = 400) -> str:
     if len(lines) > max_lines:
         lines = lines[:max_lines] + [f"... {len(lines) - max_lines} more lines cut"]
     return "\n".join(lines)
+
+
+def cell_dump(path: str, max_cells: int = 600) -> str:
+    """Every non-empty cell, one per line: cell | label | content | computed value."""
+    b = Book.load(path)
+    try:
+        vals = Calc(path).run(sorted(b.formulas))
+    except Exception:
+        vals = {}
+    lines = []
+    for s in b.sheets:
+        cells = sorted((k for k in list(b.formulas) + list(b.constants) if k.startswith(s + "!")),
+                       key=lambda k: (int(re.sub(r"\D", "", k.split("!")[1]) or 0), k))
+        for k in cells:
+            content = b.formulas.get(k, b.constants.get(k))
+            lines.append(f"{k} | {b.label_for(k)} | {content} | {_fmt(vals.get(k, b.constants.get(k)))}")
+    return "\n".join(lines[:max_cells])
 
 
 def self_check(path: str, candidates: list[dict], n_scen: int = 0) -> list[dict]:
