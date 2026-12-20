@@ -144,6 +144,8 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf8") as f:
         json.dump({"summary": summary, "per_workbook": res}, f, indent=1)
+    if proxy is not None:
+        print(f"[llm] {proxy.model}: {proxy.usage_summary()}")
     print(f"\n[done] details in {out}")
 
 

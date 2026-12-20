@@ -171,11 +171,13 @@ class LLMProxy:
             out = self.transport(fwd)
         except Exception as e:                       # upstream failure: report, charge nothing
             return 502, {"error": f"upstream: {type(e).__name__}"}
-        used = int((out.get("usage") or {}).get("total_tokens") or prompt_est + len(json.dumps(out)) // 4)
+        usage = out.get("usage") or {}
+        used = int(usage.get("total_tokens") or prompt_est + len(json.dumps(out)) // 4)
         with self.lock:
             if tok in self.tokens:
                 self.tokens[tok] -= used
-            self.ledger.append({"tokens": used})
+            self.ledger.append({"tokens": used, "input": int(usage.get("prompt_tokens") or 0),
+                                "output": int(usage.get("completion_tokens") or 0)})
         return 200, out
 
     def _http(self, payload: dict) -> dict:
@@ -188,3 +190,8 @@ class LLMProxy:
     @property
     def total_tokens(self) -> int:
         return sum(e["tokens"] for e in self.ledger)
+
+    def usage_summary(self) -> dict:
+        """Calls and input/output tokens so far, for measuring real cost per round."""
+        return {"calls": len(self.ledger), "input": sum(e.get("input", 0) for e in self.ledger),
+                "output": sum(e.get("output", 0) for e in self.ledger)}

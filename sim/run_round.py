@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--no-disguise", action="store_true")
     ap.add_argument("--pool", default=None, help="directory of private/real-world base workbooks")
     ap.add_argument("--out", default=os.path.join(ROOT, ".scratch", "round"))
+    ap.add_argument("--budget", type=int, default=None, help="LLM tokens per agent run (default: the validator's)")
     a = ap.parse_args()
 
     from tickmark.llm_proxy import LLMProxy, llm_configured
@@ -67,14 +68,14 @@ def main():
 
     # The LLM agent never sees the real key: it gets a one-time token for a local proxy.
     proxy = None
-    if "llm" in names:
-        proxy = LLMProxy.from_env()
+    if "llm" in names or ("tickmark" in names and llm_configured()):
+        proxy = LLMProxy.from_env(**({"budget": a.budget} if a.budget else {}))
         if proxy is None:
             raise SystemExit("the llm agent needs an LLM: fill in .env (see .env.example)")
         proxy.__enter__()
 
     def run(name, path):
-        return run_agent(os.path.join(ROOT, AGENTS[name]), path, proxy=proxy if name == "llm" else None)
+        return run_agent(os.path.join(ROOT, AGENTS[name]), path, proxy=proxy if name in ("llm", "tickmark") else None)
 
     per = {n: [] for n in names}
     log = []
@@ -102,6 +103,8 @@ def main():
         print(f"\n[warn] {len(errs)} agent runs reported errors, e.g. {errs[0]['agent']}: {errs[0]['err'][:200]}")
     with open(os.path.join(a.out, "results.json"), "w", encoding="utf8") as f:
         json.dump({"scores": scores, "weights": weights, "log": log}, f, indent=1)
+    if proxy is not None:
+        print(f"[llm] {proxy.model}: {proxy.usage_summary()}")
     print(f"\n[done] {time.time() - t0:.0f}s, details in {os.path.join(a.out, 'results.json')}")
 
 
