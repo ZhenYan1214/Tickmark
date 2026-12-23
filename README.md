@@ -147,7 +147,7 @@ Subtensor chain in Docker.
 
 - Live on the Bittensor testnet as NetUID 751, with 3 registered validators and 10 miners. In the first round
   (2026-12-23, block 8722080, owner validator, 8 tasks, Claude Haiku 5.5) the reference agent took the crown with
-  0.912, the free linter and the four attacks that ran scored 0, and a renamed copy was dropped. The
+  0.912, the free linter and the four attacks that ran scored 0, and an identical copy of another miner was dropped. The
   [receipt](receipts/owner/round_8722080.json) passes `tickmark verify`. It is one round so far.
 - On our synthetic tasks a single Claude call already scores 0.87–0.89; our Claude-first
   reference agent scores 0.91, ahead but within noise. The tasks need a harder tier before the
