@@ -98,7 +98,7 @@ def test_champion_holds_unless_a_challenger_clearly_beats_it(tmp_path, monkeypat
     chal = _agent(tmp_path, 2, "attacks/random_flag.py", 200)
     st = arena.ArenaState(champion_uid=1, champion_sha=champ.sha256)
     fake = {"1": 0.30, "2": 0.31}                    # +3%: not enough
-    monkeypatch.setattr(arena, "evaluate", lambda paths, tasks, k=5, proxy=None: {n: [] for n in list(paths) + ["linter"]})
+    monkeypatch.setattr(arena, "evaluate", lambda paths, tasks, k=5, proxy=None, progress=None: {n: [] for n in list(paths) + ["linter"]})
     monkeypatch.setattr(arena, "round_scores", lambda per, floor: {n: fake[n] for n in per})
     new, w, rep = arena.run_round(st, [champ, chal], tasks=[])
     assert new.champion_uid == 1 and not rep["dethroned"]

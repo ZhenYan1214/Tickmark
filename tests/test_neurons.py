@@ -206,6 +206,15 @@ def test_answer_commitments_are_not_agents(tmp_path):
     assert agents == [] and rejected == {}
 
 
+def test_a_finished_round_is_not_run_twice(tmp_path):
+    f = tmp_path / "round_1000.json"
+    assert not validator.already_done(str(tmp_path), 1000)
+    f.write_text(json.dumps({"weights_tx": {"success": False}}), encoding="utf8")
+    assert not validator.already_done(str(tmp_path), 1000)          # the weights never landed: retry
+    f.write_text(json.dumps({"weights_tx": {"success": True}}), encoding="utf8")
+    assert validator.already_done(str(tmp_path), 1000)
+
+
 def test_salt_changes_seed():
     assert validator.derive_seed(BLOCK_HASH, "s1") != validator.derive_seed(BLOCK_HASH, None)
     assert validator.derive_seed(BLOCK_HASH, "s1") == validator.derive_seed(BLOCK_HASH, "s1")
@@ -252,3 +261,4 @@ def test_long_commitments_decode_without_the_sdk_bigraw_prefix():
     assert commitment_text("bigraw:0x" + url.encode().hex()) == url
     assert commitment_text("https://x/a.py#" + "c" * 64) == "https://x/a.py#" + "c" * 64
     assert commitment_text(None) is None
+    assert commitment_text(url[1:]) == url                  # revealed timelock: the SDK drops the "h"

@@ -87,7 +87,14 @@ def commitment_text(value: str | None) -> str | None:
             out.append(body)
         else:
             out.append(ln)
-    return "".join(out) or None
+    text = "".join(out)
+    # A timelocked commitment comes back one byte short: SDK 11.3.11 strips a SCALE length prefix
+    # that the revealed bytes do not carry, so "https://" reads as "ttps://". The chain itself
+    # stores the full URL (checked on testnet subnet 751, 2026-12-23). The sha256 in the
+    # commitment still guards the file, so restoring the letter cannot admit a different agent.
+    if text.startswith("ttps://"):
+        text = "h" + text
+    return text or None
 
 
 def _tx(r) -> TxResult:

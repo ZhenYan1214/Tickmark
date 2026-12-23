@@ -74,6 +74,22 @@ def llm_proxy_from_env():
     return LLMProxy(url, key, os.environ.get("TICKMARK_LLM_MODEL", ""), budget=budget)
 
 
+def say(msg: str) -> None:
+    """Progress for whoever is watching; stderr, so stdout stays one JSON line per round."""
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
+
+
+def already_done(receipts_dir: str | None, round_block: int) -> bool:
+    """True when this validator already set weights for this round. Running it again would commit a
+    second answer digest and replace the receipt of the round that is on chain."""
+    path = os.path.join(receipts_dir or os.path.join(ROOT, "receipts"), f"round_{round_block}.json")
+    try:
+        with open(path, encoding="utf8") as f:
+            return bool((json.load(f).get("weights_tx") or {}).get("success"))
+    except (OSError, ValueError):
+        return False
+
+
 def collect_agents(snap, round_block: int, cache_dir: str, allow_file: bool = False):
     agents, rejected = [], {}
     for uid, c in sorted(snap.commits.items()):
@@ -112,6 +128,7 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
     snap = chain.snapshot(netuid)
     agents, rejected = collect_agents(snap, round_block, cache_dir, allow_file=allow_file)
 
+    say(f"round {round_block}: {len(agents)} agents, {len(rejected)} rejected; making {n_tasks} tasks")
     workdir = tempfile.mkdtemp(prefix=f"tm_round_{round_block}_")
     try:
         # Task tier: TICKMARK_TIER pins one; otherwise it follows the champion (tickmark/tiers.py).
@@ -125,7 +142,9 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
         answer_tx = None if dry_run else chain.set_commitment(
             netuid, receipt.commitment_text(round_block, digest)).as_dict()
         with llm_proxy_from_env() as proxy:
-            new_state, weights, report = arena.run_round(state, agents, tasks, proxy=proxy)
+            say(f"{len(tasks)} {tier} tasks ready; running the agents")
+            new_state, weights, report = arena.run_round(
+                state, agents, tasks, proxy=proxy, progress=lambda i, n: say(f"  scored task {i}/{n}"))
             llm_tokens = proxy.total_tokens if proxy is not None else 0
         champ_rows = report["per_task"].get(str(report["champion"]), []) if report["champion"] is not None else []
         share = tiers.solved_share(champ_rows)
@@ -145,6 +164,7 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
                 commit_reveal = chain.commit_reveal_enabled(netuid)
             except Exception as e:                   # informational only
                 commit_reveal = f"unknown: {type(e).__name__}"
+            say("setting weights on chain")
             tx = chain.set_weights(netuid, vec).as_dict()
         rec = receipt.build(netuid=netuid, round_block=round_block, block_hash=block_hash, tasks=tasks,
                             nonce=nonce, digest=digest, state_before=state, report=report,
@@ -174,6 +194,10 @@ def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360
     }
     with open(log_path, "a", encoding="utf8", newline="\n") as f:
         f.write(json.dumps(line, default=str) + "\n")
+    ranked = sorted(report["scores"].items(), key=lambda kv: -kv[1])
+    say(f"done in {line['seconds']}s: champion UID {report['champion']}; "
+        + ", ".join(f"UID {u} {s:.3f}" for u, s in ranked)
+        + ("; dry run, nothing sent" if dry_run else f"; weights set: {bool(tx and tx.get('success'))}"))
     return line
 
 
@@ -201,12 +225,19 @@ def main(argv=None) -> int:
               dry_run=a.dry_run, salt=salt, keep_tasks=a.keep_tasks, network=a.network,
               receipts_dir=a.receipts)
     if a.once:
+        head = chain.head()
+        rb = round_block_for(head, a.interval_blocks)
+        if already_done(a.receipts, rb):
+            wait = (rb + a.interval_blocks - head) * 12 // 60 + 1
+            say(f"round {rb} is already on chain for this validator; next round in about {wait} minutes")
+            return 0
+        kw["round_block"] = rb
         print(json.dumps(run_once(chain, a.netuid, **kw), default=str), flush=True)
         return 0
     last = None
     while True:
         rb = round_block_for(chain.head(), a.interval_blocks)
-        if rb == last:
+        if rb == last or already_done(a.receipts, rb):
             chain.wait_for_block(rb + a.interval_blocks)
             continue
         try:

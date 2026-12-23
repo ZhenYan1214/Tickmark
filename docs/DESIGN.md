@@ -13,7 +13,7 @@ the money it moves.
 | Track 1 asks for | Tickmark |
 |---|---|
 | Data collection and validation, "filtering out duplicate or poisoned data" | The validator generates every task and keeps its truth; Observable and Linter gates drop tasks that move no output or that a rule engine already solves; real-world workbooks join only if they recalculate |
-| Consensus that resists "collusion, Sybil attacks, and weight-copying" | Answer hash committed on chain before agents run; receipts that re-derive the weights; per-validator salts; Copy Guard for renamed agents; drand-timelocked agent commitments (implemented; the reveal is checked on testnet) |
+| Consensus that resists "collusion, Sybil attacks, and weight-copying" | Answer hash committed on chain before agents run; receipts that re-derive the weights; per-validator salts; Copy Guard for renamed agents; drand-timelocked agent commitments (the reveal is proven on testnet) |
 | A prototype consistent with the proposed mechanism | The same `score.py` and `arena.py` run in the simulation, on the local chain and in `tickmark verify` |
 
 ## 1. Incentive mechanism (30%)
@@ -236,7 +236,7 @@ aggregates are published.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
 - Deterministic: tasks derive from a seed; the same seed gives the same round.
-- Tests (`tests/`, 59 passing) assert the claims above: twins differ only at planted
+- Tests (`tests/`, 60 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
   scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
@@ -255,7 +255,17 @@ aggregates are published.
     back as `bigraw:…` and would all have been rejected. It is fixed and covered by a test.
   - Not proven there: the drand timelock reveal and commit-reveal weights. The public localnet
     image is runtime spec 424 and testnet is 508.
-- Testnet: next, once test TAO arrives (NetUID, live rounds, `set_weights` extrinsics, metagraph and logs will be added here).
+- Testnet, NetUID 751 (first live round 2026-12-23; receipts in `receipts/`, logs in `logs/`):
+  - 3 validators with permits and 10 miners on a separate coldkey are registered. The owner's validator
+    ran the first round: round block 8722080, 8 standard tasks, Claude Haiku 5.5.
+  - Scores: reference agent 0.912, single Claude call 0.717, rules only 0.417, free linter and the
+    four attacks that ran 0. The fifth attack waits for the next round (8 challengers per round).
+  - Answer digest: extrinsic 8722096-0008, sent before any agent ran. Weights: 8722110-0006.
+  - The two pieces localnet could not show work here. Commit-reveal: the weights the chain
+    revealed (0.70 / 0.25 / 0.05) match the receipt. Drand timelock: a miner sealed at block
+    8722003 was opened by the chain at block 8722015, then dropped as a copy of an earlier agent.
+  - The run found another real bug: SDK 11.3.11 returns a revealed commitment without its first
+    letter (`ttps://`), which would have rejected every sealed agent. Fixed and covered by a test.
 
 ## 3. Market relevance (15%)
 

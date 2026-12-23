@@ -9,8 +9,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Bittensor-subnet-10b981?style=flat-square&labelColor=222426" alt="Bittensor subnet" />
   <img src="https://img.shields.io/badge/local_Subtensor_chain-verified-10b981?style=flat-square&labelColor=222426" alt="Verified on a local Subtensor chain" />
-  <img src="https://img.shields.io/badge/testnet-coming_soon-a29e96?style=flat-square&labelColor=222426" alt="Testnet coming soon" />
-  <img src="https://img.shields.io/badge/tests-59_passing-a8dcc0?style=flat-square&labelColor=222426" alt="59 tests passing" />
+  <img src="https://img.shields.io/badge/testnet-NetUID_751-a8dcc0?style=flat-square&labelColor=222426" alt="Live on testnet, NetUID 751" />
+  <img src="https://img.shields.io/badge/tests-60_passing-a8dcc0?style=flat-square&labelColor=222426" alt="60 tests passing" />
   <img src="https://img.shields.io/badge/cheaters_paid_on_chain-0-a8dcc0?style=flat-square&labelColor=222426" alt="Cheating miners paid on chain: 0" />
   <img src="https://img.shields.io/badge/python-3.10+-9fd3d0?style=flat-square&labelColor=222426" alt="Python 3.10+" />
 </p>
@@ -103,7 +103,7 @@ For every rule, see [scoring](docs/DETAILS.md#scoring-no-llm-in-the-loop-so-it-c
 | Can a validator fake a round? | Both on-chain rounds pass `tickmark verify`. The answer key matches the hash committed before the round, and the crown and u16 weights recompute exactly | `python -m tickmark verify proof/localnet/receipts/v1/round_3360.json` |
 | What is each defence worth? | 1,200 sandboxed runs, with one defence off at a time. When only cheaters compete, the full mechanism pays them **12%** and burns the rest. Without the burn they take 100%; without disguise, 42%; without the copy guard, 37% | [Ablation](docs/ABLATION.md) · `python sim/ablation.py` |
 | Does it find real errors? | With an LLM, yes. On 26 real errors from Enron's spreadsheets, Claude-based agents rank the fault first in **12–13 of 26**; the free linter does in 4. Rule-based agents alone are no better than the linter |  [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
-| Is it tested? | 59 tests | `python -m pytest tests` |
+| Is it tested? | 60 tests | `python -m pytest tests` |
 
 ## Quick start
 
@@ -145,7 +145,10 @@ Subtensor chain in Docker.
 
 **Status and limits**
 
-- The full flow runs on a local Subtensor chain. Testnet deployment is next.
+- Live on the Bittensor testnet as NetUID 751, with 3 registered validators and 10 miners. In the first round
+  (2026-12-23, block 8722080, owner validator, 8 tasks, Claude Haiku 5.5) the reference agent took the crown with
+  0.912, the free linter and the four attacks that ran scored 0, and a renamed copy was dropped. The
+  [receipt](receipts/owner/round_8722080.json) passes `tickmark verify`. It is one round so far.
 - On our synthetic tasks a single Claude call already scores 0.87–0.89; our Claude-first
   reference agent scores 0.91, ahead but within noise. The tasks need a harder tier before the
   competition can show it beats a single call

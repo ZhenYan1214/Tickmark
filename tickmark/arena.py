@@ -134,18 +134,21 @@ def drop_copies(agents: list[Agent]) -> tuple[list[Agent], dict[int, int]]:
 
 
 def evaluate(agent_paths: dict[str, str], tasks, k: int = 5, workers: int = 6,
-             proxy=None) -> dict[str, list[TaskScore]]:
-    """Run each agent on each task's mutant and clean twin; score. Always includes 'linter'."""
+             proxy=None, progress=None) -> dict[str, list[TaskScore]]:
+    """Run each agent on each task's mutant and clean twin; score. Always includes 'linter'.
+    progress(done, total) is called after each task."""
     paths = dict(agent_paths)
     paths.setdefault("linter", LINTER_AGENT)
     per = {n: [] for n in paths}
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for t in tasks:
+        for i, t in enumerate(tasks, 1):
             futs = {n: (ex.submit(run_agent, p, t.mutant, k, 180.0, proxy), ex.submit(run_agent, p, t.clean, k, 180.0, proxy))
                     for n, p in paths.items()}
             for n, (fm, fc) in futs.items():
                 (om, _), (oc, _) = fm.result(), fc.result()
                 per[n].append(score_findings(t, om, oc, k=k))
+            if progress:
+                progress(i, len(tasks))
     return per
 
 
@@ -229,7 +232,7 @@ def settle(state: ArenaState, current: dict[int, str], lineup: list[dict],
 
 
 def run_round(state: ArenaState, agents: list[Agent], tasks, k: int = 5,
-              proxy=None) -> tuple[ArenaState, dict[int, float], dict]:
+              proxy=None, progress=None) -> tuple[ArenaState, dict[int, float], dict]:
     """One validator round. Returns (new_state, weights by uid, report)."""
     agents = [a for a in agents if a.uid != BURN_UID]           # the owner's UID never competes
     kept, copies = drop_copies(agents)
@@ -240,7 +243,8 @@ def run_round(state: ArenaState, agents: list[Agent], tasks, k: int = 5,
     fresh = [a for a in kept if a.sha256 not in state.evaluated and (champion is None or a.uid != champion.uid)]
     challengers = sorted(fresh, key=lambda a: (a.commit_block, a.uid))[:MAX_CHALLENGERS]
     lineup = ([champion] if champion else []) + challengers
-    per = evaluate({str(a.uid): a.path for a in lineup}, tasks, k=k, proxy=proxy) if lineup else {"linter": []}
+    per = evaluate({str(a.uid): a.path for a in lineup}, tasks, k=k, proxy=proxy,
+                   progress=progress) if lineup else {"linter": []}
     floor = per.pop("linter")
     classes = [error_class(t.mutation.get("op", "")) for t in tasks]
     scores = {int(u): s for u, s in round_scores(per, floor).items()} if per else {}

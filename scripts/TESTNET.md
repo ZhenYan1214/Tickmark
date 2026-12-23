@@ -4,8 +4,9 @@ Exact steps to stand up the subnet with 3 validators and 10 miners (the Ideathon
 standard), and to collect the proof judges ask for. Commands were checked against
 bittensor **11.3.11** (`btcli` ships inside the `bittensor` package since v11).
 
-> **Nothing here has been run yet.** Every step below creates keys, spends test TAO or
-> publishes something. The owner runs each step by hand.
+> **Status, 2026-12-23:** steps up to the miner commitments are done on testnet **NetUID 751**
+> (3 validators with permits, 10 miners). Every step creates keys, spends test TAO or publishes
+> something, so the owner runs each one by hand.
 
 ## 0. Environment (Windows: use WSL)
 
@@ -44,8 +45,8 @@ and commit-reveal is switched off. On testnet the SDK intents work unchanged; we
 `BurnedRegister` there without sending anything.
 
 The drand timelock reveal did not work on that runtime: sealed commitments were dropped at their
-reveal round. Check it first on testnet. Commit one miner with `--seal-minutes 2`, wait, and look
-for status `revealed` in the metagraph. Results of our run: `proof/localnet/README.md`.
+reveal round. **It works on testnet:** on subnet 751 a miner committed with `--seal-minutes 2` at
+block 8722003 and the chain revealed it at block 8722015. Localnet results of our run: `proof/localnet/README.md`.
 
 ## 1. Wallets
 
@@ -64,13 +65,13 @@ btcli wallet list
 
 Write the mnemonics down offline. Never paste them into chat, a repo or an issue.
 
-## 2. Get test TAO (Discord only)
+## 2. Get test TAO (Taoswap faucet)
 
-The testnet has no faucet; the `faucet` extrinsic is disabled there. Post your **owner
-coldkey SS58** (from `btcli wallet list`) in the Bittensor Discord test-TAO request channel:
-<https://discord.com/channels/799672011265015819/830068283314929684> (join at
-<https://discord.gg/bittensor>). Hackathon teams can also ask the organizers in the
-Federation contact group listed on the HackQuest page.
+The chain's own `faucet` extrinsic is disabled on testnet. Use the faucet the Bittensor Discord
+points to, <https://taoswap.org/testnet-faucet>: paste the **owner coldkey SS58** (from
+`btcli wallet list`) and claim by hand. In December 2026 it paid 1 test TAO per claim, one claim
+every 5 minutes, with no wallet connection. Its larger 10 TAO option needs a signature from a
+mainnet coldkey holding at least 0.1 real TAO; you do not need it.
 
 Ask for enough to cover:
 
