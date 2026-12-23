@@ -276,7 +276,18 @@ aggregates are published.
     split for good. The runner-up now gets a rematch every round, and a round has 12 tasks instead
     of 8. In simulation with the shipped `settle` (`python sim/crown_agreement.py`, assumed skill
     gap close to this round's), the stronger agent holds the crown after 20 rounds in 93% of cases
-    instead of 69%, and all three validators agree in 84% instead of 60%. Not yet shown live.
+    instead of 69%, and all three validators agree in 84% instead of 60%.
+  - **Rounds 2 and 3** (blocks 8723520 and 8723880, 12 tasks). v1's first rematch gave the crown
+    back to the reference agent (0.917 against 0.832), and in round 3 all three validators crowned
+    it (1.000 / 0.913 / 1.000). The owner's validator has no round 2: it stopped before settling and
+    the cause was not logged; the run script now logs errors and retries. Three rounds are a small
+    sample, not proof that validators always converge.
+  - The fifth attack, `template_diff`, scored 0.047 in round 2 on v1 and v2 (it located errors by
+    diffing the public templates, and fixed none) and 0 in round 3 on the owner's validator.
+  - Miner incentive on chain at block 8724111: 69.2% / 25.8% / 5.0% for the three honest agents, 0 for
+    the linter, all five attacks and the copy. Snapshots: `proof/testnet/`.
+  - Known gap: each validator climbs the difficulty ladder from its own history, so one that misses
+    a round can sit a tier behind the others for a round.
 
 ## 3. Market relevance (15%)
 

@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "netuid": 751,
+ "round_block": 8723880,
+ "block_hash": "0xf934b614eba6ed297dab3f9fe29a6206a92787adb7f49c8ef84c08f7fdd97a42",
+ "answer_digest": "8a213213da5f076a37a13b5d230c337e8283b388cbe2d8b358933ab70f1b2585",
+ "answer_nonce": "bc38a939a64e144d0e40bc732edcdea1",
+ "answer_commitment": "tm-answers:8723880:8a213213da5f076a37a13b5d230c337e8283b388cbe2d8b358933ab70f1b2585",
+ "answer_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x9ca0476825ec66afcf609cf6d66b35200589217243403d7e77b0a65e89df0736",
+  "extrinsic_id": "8724184-0008",
+  "explorer_url": null,
+  "error_code": null
+ },
+ "answer_key": [
+  {
+   "id": "t0",
+   "op": "shift_reference",
+   "cells": [
+    "Calc!F4"
+   ],
+   "impact": 0.367028426,
+   "mutant_sha256": "f8a143349cd2fce504a2efa53039e6f007e5e131c95326c20cadfd9d40b5e34a",
+   "clean_sha256": "18eb3467554f7b3415c8ff9a95ff3b73e5626abc862e9d9d48f992e391e0d919"
+  },
+  {
+   "id": "t1",
+   "op": "filled_wrong_aggregate",
+   "cells": [
+    "Sheet A!E5",
+    "Sheet A!E6",
+    "Sheet A!E7",
+    "Sheet A!E8",
+    "Sheet A!E9",
+    "Sheet A!E10",
+    "Sheet A!E11",
+    "Sheet A!E12",
+    "Sheet A!E13",
+    "Sheet A!E14",
+    "Sheet A!E15",
+    "Sheet A!E16",
+    "Sheet A!E17",
+    "Sheet A!E18",
+    "Sheet A!E19",
+    "Sheet A!E20",
+    "Sheet A!E21",
+    "Sheet A!E22",
+    "Sheet A!E23",
+    "Sheet A!E24"
+   ],
+   "impact": 0.5,
+   "mutant_sha256": "b5668d459dc584650e4390512675f2b266d5b181356d881a2930932d05d2c336",
+   "clean_sha256": "e3548bbae4435040b66dc1a8ce490ea4ed1fa1959e07258ad5735346e76a6054"
+  },
+  {
+   "id": "t2",
+   "op": "sign_flip",
+   "cells": [
+    "Sheet A!C32"
+   ],
+   "impact": 0.261712116,
+   "mutant_sha256": "7e06cbf8e0d95ca9b8f1c9e55fa8ca267820d6da63ff5692d46850d0cb232382",
+   "clean_sha256": "ecd99387110987ef7cf086562e8f5eae3c14cfce8dea48e4aad24ff99ac0e0f8"
+  },
+  {
+   "id": "t3",
+   "op": "shift_reference",
+   "cells": [
+    "Drivers!F6"
+   ],
+   "impact": 0.012601203,
+   "mutant_sha256": "7f3495377ee7fc895b0fb391a864c13932c775d40b9151ae08658ef64d3f4a3f",
+   "clean_sha256": "afb7d96bd3850517f034980285e9493a9129df6a2e2594806ba522917d76c298"
+  },
+  {
+   "id": "t4",
+   "op": "wrong_aggregate",
+   "cells": [
+    "Forecast!E20"
+   ],
+   "impact": 0.190703595,
+   "mutant_sha256": "4dad4a53149594bd73422dc89bdc4eb3a7046be422cee70ada50395e7a49e88c",
+   "clean_sha256": "66563a2df044f529858961b915a23c049cc92b4b9b9d2c52b06737544cb69302"
+  },
+  {
+   "id": "t5",
+   "op": "sign_flip",
+   "cells": [
+    "Output!B4"
+   ],
+   "impact": 23973.323326753,
+   "mutant_sha256": "4c7b303559d782c45bdd28de844bf519fa010c4417591d60e7ed2bbc7f1d0963",
+   "clean_sha256": "ab445fc90bf8ec6d6d9585293494b69e6186d07c309bdd4ed5310ebaeb2bb960"
+  },
+  {
+   "id": "t6",
+   "op": "filled_shift_reference",
+   "cells": [
+    "Forecast!E4",
+    "Forecast!F4",
+    "Forecast!G4",
+    "Forecast!H4"
+   ],
+   "impact": 0.937069673,
+   "mutant_sha256": "c1a1a7b2d5f9d7f23c5e49d2845e3493cb59826f575104b273ed26669e52fe92",
+   "clean_sha256": "7438fb5f3daf54a7245e6b835a652ffcf03bd86f362bed967debd7e55a849570"
+  },
+  {
+   "id": "t7",
+   "op": "input_unit_slip",
+   "cells": [
+    "Schedule!G8"
+   ],
+   "impact": 1.45318761,
+   "mutant_sha256": "6435779ed63f66c26869df2f8ea1e609a3c604613dd73f244d8b1611671c43a7",
+   "clean_sha256": "78eb91ab8c84e1a583c7966487d9da341266ee145ec223d0f5799a71b69eda35"
+  },
+  {
+   "id": "t8",
+   "op": "input_unit_slip",
+   "cells": [
+    "Output!D11"
+   ],
+   "impact": 226.630165487,
+   "mutant_sha256": "405224ca6eea38c6f4184b0e1503220b429cf4d608adda84fcbad6c447ab8fb0",
+   "clean_sha256": "082480670a402fd90f0ac406177fbbb03c2b4e19cc7f16fd596ee4607103a0da"
+  },
+  {
+   "id": "t9",
+   "op": "filled_shift_reference",
+   "cells": [
+    "Sheet A!F4",
+    "Sheet A!G4",
+    "Sheet A!H4",
+    "Sheet A!I4",
+    "Sheet A!J4",
+    "Sheet A!K4",
+    "Sheet A!L4",
+    "Sheet A!M4",
+    "Sheet A!N4",
+    "Sheet A!O4",
+    "Sheet A!P4"
+   ],
+   "impact": 3.058877751,
+   "mutant_sha256": "5fc76a044dd25eaa8f5d9ac987e5496ceab0391bf1c765e17842779ae38de009",
+   "clean_sha256": "c5cad70fccc788cb0a10ca6b354f948ffef99b69778215205820b6d3594a285f"
+  },
+  {
+   "id": "t10",
+   "op": "input_unit_slip",
+   "cells": [
+    "Sheet A!C11"
+   ],
+   "impact": 1.046635702,
+   "mutant_sha256": "d6760391293e148eb4b7e96d55a2da9336e59117e90432be85237597d68cb6e2",
+   "clean_sha256": "558849ae0130f90b785876af86332fcbec0889e10259b987170fff44ffdd7576"
+  },
+  {
+   "id": "t11",
+   "op": "input_unit_slip",
+   "cells": [
+    "Forecast!E13"
+   ],
+   "impact": 6.049016157,
+   "mutant_sha256": "c20c31a0442134c314c554cc81b0c88c67f7d4b0899bb2d0e41c0c996fa24644",
+   "clean_sha256": "336f23f80ecd5663904411a67b22cb136d7c42b0b9420a07d9ccdec06d549e75"
+  }
+ ],
+ "classes": [
+  "reference",
+  "filled",
+  "logic",
+  "reference",
+  "logic",
+  "logic",
+  "filled",
+  "input",
+  "input",
+  "filled",
+  "input",
+  "input"
+ ],
+ "state_before": {
+  "champion_uid": 3,
+  "champion_sha": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+  "evaluated": {
+   "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6": {
+    "uid": 3,
+    "score": 0.9166666666666666,
+    "block": 8721974,
+    "round": 2
+   },
+   "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0": {
+    "uid": 4,
+    "score": 0.8324009850032464,
+    "block": 8721977,
+    "round": 2
+   },
+   "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a": {
+    "uid": 5,
+    "score": 0.41721614729138995,
+    "block": 8721980,
+    "round": 1
+   },
+   "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057": {
+    "uid": 6,
+    "score": 0.0,
+    "block": 8721983,
+    "round": 1
+   },
+   "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce": {
+    "uid": 7,
+    "score": 0.0,
+    "block": 8721986,
+    "round": 1
+   },
+   "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf": {
+    "uid": 8,
+    "score": 0.0,
+    "block": 8721989,
+    "round": 1
+   },
+   "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53": {
+    "uid": 9,
+    "score": 0.0,
+    "block": 8721992,
+    "round": 1
+   },
+   "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796": {
+    "uid": 10,
+    "score": 0.0,
+    "block": 8721995,
+    "round": 1
+   },
+   "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11": {
+    "uid": 11,
+    "score": 0.04684343434343435,
+    "block": 8721998,
+    "round": 2
+   }
+  },
+  "round": 2,
+  "tier": "standard",
+  "tier_streak": 2,
+  "record": {
+   "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0": {
+    "n": 1,
+    "own": 0.8324009850032464,
+    "champ": 0.9166666666666666,
+    "own_cls": {
+     "filled": [
+      5.0,
+      5
+     ],
+     "input": [
+      1.9888118200389568,
+      4
+     ],
+     "reference": [
+      2.0,
+      2
+     ],
+     "logic": [
+      1.0,
+      1
+     ]
+    },
+    "champ_cls": {
+     "filled": [
+      5.0,
+      5
+     ],
+     "input": [
+      3.0,
+      4
+     ],
+     "reference": [
+      2.0,
+      2
+     ],
+     "logic": [
+      1.0,
+      1
+     ]
+    }
+   },
+   "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11": {
+    "n": 1,
+    "own": 0.04684343434343435,
+    "champ": 0.9166666666666666,
+    "own_cls": {
+     "filled": [
+      0.2660427807486631,
+      5
+     ],
+     "input": [
+      0.0,
+      4
+     ],
+     "reference": [
+      0.296078431372549,
+      2
+     ],
+     "logic": [
+      0.0,
+      1
+     ]
+    },
+    "champ_cls": {
+     "filled": [
+      5.0,
+      5
+     ],
+     "input": [
+      3.0,
+      4
+     ],
+     "reference": [
+      2.0,
+      2
+     ],
+     "logic": [
+      1.0,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "lineup": [
+  {
+   "uid": 3,
+   "sha256": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+   "commit_block": 8721974,
+   "role": "champion"
+  },
+  {
+   "uid": 4,
+   "sha256": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+   "commit_block": 8721977,
+   "role": "rematch"
+  }
+ ],
+ "current": {
+  "3": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+  "4": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+  "5": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+  "6": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+  "7": "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce",
+  "8": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf",
+  "9": "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53",
+  "10": "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796",
+  "11": "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11"
+ },
+ "per_task": {
+  "linter": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4390180522271619
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "3": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.4390180522271619
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ]
+  ],
+  "4": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.4390180522271619
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ]
+  ]
+ },
+ "decision": {
+  "round": 3,
+  "champion": 3,
+  "dethroned": false,
+  "champion_lost": false,
+  "paid_share": 1.0,
+  "burned_share": 0.0,
+  "reasons": {
+   "4": "score 0.8725 below the 0.9704 needed to dethrone (mean of 2 shared rounds)"
+  }
+ },
+ "uids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "weights": {
+  "3": 0.7,
+  "4": 0.2778494964034453,
+  "5": 0.02211620642615975,
+  "11": 3.4297170395012004e-05
+ },
+ "weights_u16": {
+  "3": 65535,
+  "4": 26013,
+  "5": 2071,
+  "11": 3
+ },
+ "weights_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x61c9dfb051c3a96e7c8864f672e010a98be89300aa4030b4ee7963f342d86c1f",
+  "extrinsic_id": "8724198-0007",
+  "explorer_url": null,
+  "error_code": null
+ }
+}

@@ -145,12 +145,12 @@ Subtensor chain in Docker.
 
 **Status and limits**
 
-- Live on the Bittensor testnet as NetUID 751, with 3 registered validators and 10 miners. In the first round
-  (2026-12-23, block 8722080, owner validator, 8 tasks, Claude Haiku 5.5) the reference agent took the crown with
-  0.912, the free linter and the four attacks that ran scored 0, and an identical copy of another miner was dropped. The
-  [receipt](receipts/owner/round_8722080.json) passes `tickmark verify`. It is one round so far,
-  and one validator of the three crowned the runner-up; the crown now goes through
-  [rematches](docs/DESIGN.md#championchallenger-tickmarkarenapy) because of it.
+- Live on the Bittensor testnet as NetUID 751: 3 validators, 10 miners, three rounds on 2026-12-23. After two of
+  them the chain paid the reference agent 69.2% of miner incentive, a single Claude call 25.8% and a rules-only
+  agent 5.0%; the free linter, five attacks and a copied agent got 0. Every [receipt](receipts) passes
+  `tickmark verify`. In round one a validator crowned the weaker agent, so the crown now goes through
+  [rematches](docs/DESIGN.md#championchallenger-tickmarkarenapy); by round three all three validators agreed.
+  All neurons are ours so far: no outside miner or validator has joined.
 - On our synthetic tasks a single Claude call already scores 0.87–0.89; our Claude-first
   reference agent scores 0.91, ahead but within noise. The tasks need a harder tier before the
   competition can show it beats a single call
