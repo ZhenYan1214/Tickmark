@@ -104,7 +104,8 @@ def verify(r: dict) -> dict:
     scores = round_scores(per, floor) if per else {}
     by_class = {u: class_margins(ss, floor, r["classes"]) for u, ss in per.items()}
     sb = dict(r["state_before"])
-    state = ArenaState(sb.get("champion_uid"), sb.get("champion_sha"), sb.get("evaluated", {}), sb.get("round", 0))
+    state = ArenaState(sb.get("champion_uid"), sb.get("champion_sha"), sb.get("evaluated", {}), sb.get("round", 0),
+                       record=sb.get("record", {}))
     current = {int(u): s for u, s in r["current"].items()}
     _, weights, decision = settle(state, current, r["lineup"], scores, by_class)
     checks["crown decision"] = (decision["champion"] == r["decision"]["champion"]

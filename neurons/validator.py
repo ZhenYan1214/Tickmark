@@ -107,7 +107,7 @@ def collect_agents(snap, round_block: int, cache_dir: str, allow_file: bool = Fa
     return agents, rejected
 
 
-def run_once(chain: Chain, netuid: int, *, n_tasks: int = 8, interval: int = 360,
+def run_once(chain: Chain, netuid: int, *, n_tasks: int = 12, interval: int = 360,
              round_block: int | None = None, state_path: str | None = None,
              cache_dir: str | None = None, log_path: str | None = None, dry_run: bool = False,
              salt: str | None = None, keep_tasks: bool = False, allow_file: bool = False,
@@ -208,7 +208,7 @@ def main(argv=None) -> int:
     p.add_argument("--wallet", required=True)
     p.add_argument("--hotkey", default="default")
     p.add_argument("--wallet-path", default=None)
-    p.add_argument("--tasks", type=int, default=8)
+    p.add_argument("--tasks", type=int, default=12)
     p.add_argument("--interval-blocks", type=int, default=360, help="one round per this many blocks")
     p.add_argument("--once", action="store_true", help="run one round now and exit")
     p.add_argument("--dry-run", action="store_true", help="compute everything, skip set_weights")

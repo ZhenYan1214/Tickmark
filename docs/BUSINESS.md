@@ -77,10 +77,10 @@ not validated any price point. Incumbent pricing is mostly quote-only
   as the service.
 - **Why demand matters.** Under price-based emissions, a subnet whose alpha has little demand
   earns little. Revenue from audits, not emissions alone, is what keeps Tickmark funded.
-- **Bounded validator cost.** Champion–challenger evaluation re-runs only the champion and new
+- **Bounded validator cost.** Champion–challenger evaluation re-runs only the champion, the runner-up and new
   challengers. Measured with Claude Opus 5.5: about $0.023 of LLM spend per agent run on one
   file, so a full 12-task round with 9 agents (216 runs) costs about $5, and a round that only
-  re-runs the champion and one challenger about $1. A real customer workbook cost about $0.06.
+  re-runs the champion and the runner-up about $1. A real customer workbook cost about $0.06.
   Cheaper models on Chutes (SN64) would lower this; not yet measured.
 - **Composability.** Miner agents' LLM calls can run on Chutes (SN64), which makes Tickmark a
   paying customer of another subnet.

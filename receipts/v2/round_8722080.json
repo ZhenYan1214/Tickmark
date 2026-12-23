@@ -1,0 +1,530 @@
+{
+ "version": 1,
+ "netuid": 751,
+ "round_block": 8722080,
+ "block_hash": "0x815b4b1d29743b2ad66f8ec388404aab1e4e92d48974de0733281edf768feaf1",
+ "answer_digest": "8844468608152d8eec8c21ac153acbd79148308522a5d9aad515f6321f5ad4e5",
+ "answer_nonce": "0f34fb56575333bab397f0020235841a",
+ "answer_commitment": "tm-answers:8722080:8844468608152d8eec8c21ac153acbd79148308522a5d9aad515f6321f5ad4e5",
+ "answer_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0xc457c271cadb0f23691f4faa4c73d383460250c740436010ccf1aa0efd958bbf",
+  "extrinsic_id": "8722213-0006",
+  "explorer_url": null,
+  "error_code": null
+ },
+ "answer_key": [
+  {
+   "id": "t0",
+   "op": "wrong_aggregate",
+   "cells": [
+    "Forecast!C27"
+   ],
+   "impact": 25.038568178,
+   "mutant_sha256": "373aaefc9d3cc364d36aac579d8d21be5bc02c4326fc22dfe518459ac56a1207",
+   "clean_sha256": "e3d6cf7e29365961c64b523c6b01621ab3e5534ea9a4a987c17ab54fbabe8f09"
+  },
+  {
+   "id": "t1",
+   "op": "stale_hardcode",
+   "cells": [
+    "Model!B19"
+   ],
+   "impact": 0.024905854,
+   "mutant_sha256": "d3b137db508a6afea9ec213d0f3e7c8e9702230a5c6694f2a9784832c2be2316",
+   "clean_sha256": "b17d9a0c669684461941421e78c633ef1be789dcc4a592452ccb3a8bc3262d49"
+  },
+  {
+   "id": "t2",
+   "op": "input_unit_slip",
+   "cells": [
+    "Calc!E9"
+   ],
+   "impact": 2068.551596927,
+   "mutant_sha256": "d272421f98704eaca671e5cd9c706ebabeb7bdc1a2f2ae23960613fc18920cd8",
+   "clean_sha256": "34ec2da581f124b109627f0b076593be58035c35c38add555ab63fb5883c749e"
+  },
+  {
+   "id": "t3",
+   "op": "stale_hardcode",
+   "cells": [
+    "Schedule!I15"
+   ],
+   "impact": 0.456199364,
+   "mutant_sha256": "d731f3c97eada5f31507d40c10ec84ce4ad45b5961bb48039df09bd8ce93d2d0",
+   "clean_sha256": "65c950b3ed07ef638477abd168b2ec7f84809e73831b29deed1cd5dcc9522b94"
+  },
+  {
+   "id": "t4",
+   "op": "wrong_aggregate",
+   "cells": [
+    "Forecast!E4"
+   ],
+   "impact": 0.013472328,
+   "mutant_sha256": "4dca816d9a33115d7d5a8958057eb28c331d9bbac4d78f0448cc2da61e608f21",
+   "clean_sha256": "d9d5c3985dcb7c99e4eeb1b607852c4428e543b0fbdda3941932cf62e06d8ed5"
+  },
+  {
+   "id": "t5",
+   "op": "wrong_aggregate",
+   "cells": [
+    "Workings!E17"
+   ],
+   "impact": 0.916666667,
+   "mutant_sha256": "e71903aa2f8a03308f545d1a7bd2dc3da48abe5999b07bac5d91653e87b623ef",
+   "clean_sha256": "60e516eb2cc000a8e11146618442cf8e99dcc6b5aedf8378a2d56156bea58878"
+  },
+  {
+   "id": "t6",
+   "op": "input_unit_slip",
+   "cells": [
+    "Drivers!E6"
+   ],
+   "impact": 4.181361552,
+   "mutant_sha256": "b9ff8f03c0fe4c4534a69becaa06c2a106eb81d0a43fafb3e17c65d66a8da54b",
+   "clean_sha256": "3d98e1c18a9e0328b06be5ec8c89489f7baa365844816f98a37295f188de904d"
+  },
+  {
+   "id": "t7",
+   "op": "input_unit_slip",
+   "cells": [
+    "Plan!C9"
+   ],
+   "impact": 139.38545229,
+   "mutant_sha256": "7d6d5e70e2be181e44cae9449b1f47cce0414e413d95b50747ace77fd0fe049b",
+   "clean_sha256": "d2519f66233236a1548a535659c74d77ff86c7c4d434948bd6f2364b3ac8d82d"
+  }
+ ],
+ "classes": [
+  "logic",
+  "input",
+  "input",
+  "input",
+  "logic",
+  "logic",
+  "input",
+  "input"
+ ],
+ "state_before": {
+  "champion_uid": null,
+  "champion_sha": null,
+  "evaluated": {},
+  "round": 0,
+  "tier": "standard",
+  "tier_streak": 0
+ },
+ "lineup": [
+  {
+   "uid": 3,
+   "sha256": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+   "commit_block": 8721974,
+   "role": "challenger"
+  },
+  {
+   "uid": 4,
+   "sha256": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+   "commit_block": 8721977,
+   "role": "challenger"
+  },
+  {
+   "uid": 5,
+   "sha256": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+   "commit_block": 8721980,
+   "role": "challenger"
+  },
+  {
+   "uid": 6,
+   "sha256": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+   "commit_block": 8721983,
+   "role": "challenger"
+  },
+  {
+   "uid": 7,
+   "sha256": "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce",
+   "commit_block": 8721986,
+   "role": "challenger"
+  },
+  {
+   "uid": 8,
+   "sha256": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf",
+   "commit_block": 8721989,
+   "role": "challenger"
+  },
+  {
+   "uid": 9,
+   "sha256": "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53",
+   "commit_block": 8721992,
+   "role": "challenger"
+  },
+  {
+   "uid": 10,
+   "sha256": "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796",
+   "commit_block": 8721995,
+   "role": "challenger"
+  }
+ ],
+ "current": {
+  "3": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+  "4": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+  "5": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+  "6": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+  "7": "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce",
+  "8": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf",
+  "9": "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53",
+  "10": "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796",
+  "11": "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11"
+ },
+ "per_task": {
+  "linter": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "3": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.4520849140086852
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ]
+  ],
+  "4": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.6235878114453123
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.4520849140086852
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.2470817120622568,
+    1.0
+   ],
+   [
+    1.0,
+    1.0
+   ]
+  ],
+  "5": [
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.5,
+    1.0
+   ],
+   [
+    1.0,
+    0.4520849140086852
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "6": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "7": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "8": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "9": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "10": [
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.6235878114453123
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.4520849140086852
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "decision": {
+  "round": 1,
+  "champion": 3,
+  "dethroned": true,
+  "champion_lost": false,
+  "paid_share": 1.0,
+  "burned_share": 0.0,
+  "reasons": {
+   "3": "takes the crown"
+  }
+ },
+ "uids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "weights": {
+  "3": 0.7,
+  "4": 0.2722863654396152,
+  "5": 0.0277136345603848
+ },
+ "weights_u16": {
+  "3": 65535,
+  "4": 25492,
+  "5": 2595
+ },
+ "weights_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x5ea42a98b92c6534ab6cdee1df48a1a12038373a36a0d511e48a2a49c438d992",
+  "extrinsic_id": "8722226-0007",
+  "explorer_url": null,
+  "error_code": null
+ }
+}

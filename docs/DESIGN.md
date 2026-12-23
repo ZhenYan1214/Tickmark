@@ -65,15 +65,18 @@ A located error without a fix earns half. A verified fix earns the rest.
 
 ### Champion–Challenger (`tickmark/arena.py`)
 
-- An agent is identified by the sha256 of its code. Unchanged code is not re-run.
-- Each round the champion and up to **8** new challengers run on the same fresh tasks.
+- An agent is identified by the sha256 of its code. Unchanged code is not re-run, except for the
+  two agents the crown is between.
+- Each round the champion, the **runner-up** and up to **8** new challengers run on the same fresh
+  tasks.
 - A challenger is crowned only if it beats the champion by **5% + 0.01**: the next
-  champion must beat the current one.
+  champion must beat the current one. The comparison uses the mean of every round the two have
+  shared, so a rematch can undo a lucky crown and one lucky round cannot undo the rematch.
 - **Copy Guard:** code token similarity ≥ 0.92 to an earlier commit is ignored; the
   earliest commit wins.
 - **Tail gate:** the challenger must also be within 0.05 of the champion on every error
-  class (reference, logic, input, filled/whole-column) that has at least 2 tasks in the
-  round, so it cannot win by trading the hard, expensive errors for easy ones.
+  class (reference, logic, input, filled/whole-column) that has at least 2 tasks in their
+  shared rounds, so it cannot win by trading the hard, expensive errors for easy ones.
 - **No rent:** the champion re-runs every round on fresh tasks. If it no longer beats the
   linter, the crown is vacated.
 - **Burn:** only skill above the linter is paid. Paid share = min(1, champion score / 0.5);
@@ -236,7 +239,7 @@ aggregates are published.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
 - Deterministic: tasks derive from a seed; the same seed gives the same round.
-- Tests (`tests/`, 60 passing) assert the claims above: twins differ only at planted
+- Tests (`tests/`, 63 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
   scores 1.0; a renamed copy of an agent is caught; the champion keeps the crown against
@@ -256,16 +259,24 @@ aggregates are published.
   - Not proven there: the drand timelock reveal and commit-reveal weights. The public localnet
     image is runtime spec 424 and testnet is 508.
 - Testnet, NetUID 751 (first live round 2026-12-23; receipts in `receipts/`, logs in `logs/`):
-  - 3 validators with permits and 10 miners on a separate coldkey are registered. The owner's validator
-    ran the first round: round block 8722080, 8 standard tasks, Claude Haiku 5.5.
-  - Scores: reference agent 0.912, single Claude call 0.717, rules only 0.417, free linter and the
-    four attacks that ran 0. The fifth attack waits for the next round (8 challengers per round).
+  - 3 validators with permits and 10 miners on a separate coldkey are registered. All three
+    validators ran the first round: round block 8722080, 8 standard tasks, Claude Haiku 5.5.
+  - Owner's validator: reference agent 0.912, single Claude call 0.717, rules only 0.417, free linter
+    and the four attacks that ran 0 (0 on all three validators). The fifth attack waits for the next round (8 challengers per round).
   - Answer digest: extrinsic 8722096-0008, sent before any agent ran. Weights: 8722110-0006.
   - The two pieces localnet could not show work here. Commit-reveal: the weights the chain
     revealed (0.70 / 0.25 / 0.05) match the receipt. Drand timelock: a miner sealed at block
     8722003 was opened by the chain at block 8722015, then dropped as a copy of an earlier agent.
   - The run found another real bug: SDK 11.3.11 returns a revealed commitment without its first
     letter (`ttps://`), which would have rejected every sealed agent. Fixed and covered by a test.
+  - **The validators did not all agree, and that changed the mechanism.** Same tasks, but Claude
+    answers differently from run to run: on v1 the reference agent missed one task more, so v1
+    crowned the single Claude call (0.894 against 0.771) while the owner and v2 crowned the
+    reference agent. Under the old rule evaluated code never ran again, so v1 could have stayed
+    split for good. The runner-up now gets a rematch every round, and a round has 12 tasks instead
+    of 8. In simulation with the shipped `settle` (`python sim/crown_agreement.py`, assumed skill
+    gap close to this round's), the stronger agent holds the crown after 20 rounds in 93% of cases
+    instead of 69%, and all three validators agree in 84% instead of 60%. Not yet shown live.
 
 ## 3. Market relevance (15%)
 

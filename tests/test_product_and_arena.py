@@ -106,9 +106,9 @@ def test_champion_holds_unless_a_challenger_clearly_beats_it(tmp_path, monkeypat
     assert w[1] == pytest.approx(paid * arena.CHAMPION_SHARE)
     assert w[2] == pytest.approx(paid * (1 - arena.CHAMPION_SHARE))
     assert w[arena.BURN_UID] == pytest.approx(1 - paid)
-    # unchanged code is not re-run next round: only the champion runs
+    # next round: the champion and the runner-up, nobody else who was already evaluated
     new2, _, rep2 = arena.run_round(new, [champ, chal], tasks=[])
-    assert rep2["ran"] == [1]
+    assert rep2["ran"] == [1, 2] and [m["role"] for m in rep2["lineup"]] == ["champion", "rematch"]
     # a better new agent takes the crown
     chal2 = _agent(tmp_path, 3, "llm_agent.py", 300)
     fake.update({"1": 0.30, "3": 0.40})
@@ -164,6 +164,45 @@ def test_a_champion_that_stops_beating_the_linter_loses_the_crown():
     st = arena.ArenaState(champion_uid=1, champion_sha="s1", round=3)
     new, w, d = arena.settle(st, {1: "s1"}, [_meta(1, "champion")], {1: 0.0}, {})
     assert new.champion_uid is None and d["champion_lost"] and w == {arena.BURN_UID: 1.0}
+
+
+def _play(st, scores, current, roles, by_class=None):
+    lineup = [_meta(u, r, 100 + u) for u, r in roles.items()]
+    return arena.settle(st, current, lineup, scores, by_class or {})
+
+
+def test_a_crown_won_by_luck_goes_back_after_rematches():
+    """NetUID 751, round 8722080: one validator crowned the weaker agent because an LLM answer
+    differed on one task. Rematches must undo that, on the mean of the shared rounds."""
+    cur = {3: "s3", 4: "s4"}
+    st, _, _ = _play(arena.ArenaState(), {3: 0.77, 4: 0.89}, cur, {3: "challenger", 4: "challenger"})
+    assert st.champion_uid == 4 and st.record["s3"]["n"] == 1        # the first meeting already counts
+    assert arena.runners_up(st, cur) == [3]
+    st, _, d = _play(st, {3: 0.95, 4: 0.80}, cur, {4: "champion", 3: "rematch"})
+    assert st.champion_uid == 4 and "2 shared rounds" in d["reasons"]["3"]   # 0.86 vs 0.845: not clear yet
+    st, _, d = _play(st, {3: 0.97, 4: 0.72}, cur, {4: "champion", 3: "rematch"})
+    assert st.champion_uid == 3 and d["dethroned"]
+    # the old champion keeps its record, seen from the other side
+    assert st.record["s4"]["n"] == 3 and st.record["s4"]["champ"] == pytest.approx(0.77 + 0.95 + 0.97)
+    # one lucky round does not take it back
+    st, _, _ = _play(st, {3: 0.80, 4: 0.95}, cur, {3: "champion", 4: "rematch"})
+    assert st.champion_uid == 3
+
+
+def test_rematch_goes_to_the_best_standing_agent_only():
+    cur = {1: "s1", 2: "s2", 3: "s3", 4: "s4"}
+    st, _, _ = _play(arena.ArenaState(), {1: 0.9, 2: 0.4, 3: 0.7, 4: 0.0}, cur, {u: "challenger" for u in cur})
+    assert st.champion_uid == 1 and arena.runners_up(st, cur) == [3]
+    assert arena.runners_up(st, {**cur, 3: "new code"}) == [2]       # changed code re-qualifies as a new agent
+    assert arena.runners_up(st, {1: "s1", 4: "s4"}) == []            # a zero score earns no rematch
+
+
+def test_the_record_restarts_when_somebody_else_takes_the_crown():
+    cur = {1: "s1", 2: "s2", 3: "s3"}
+    st, _, _ = _play(arena.ArenaState(), {1: 0.6, 2: 0.5}, cur, {1: "challenger", 2: "challenger"})
+    st, _, _ = _play(st, {1: 0.6, 2: 0.5, 3: 0.9}, cur, {1: "champion", 2: "rematch", 3: "challenger"})
+    assert st.champion_uid == 3
+    assert {s: r["n"] for s, r in st.record.items()} == {"s1": 1, "s2": 1}   # rounds shared with the new champion
 
 
 def test_tail_gate_blocks_a_challenger_that_trades_one_error_class_for_another():

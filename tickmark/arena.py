@@ -2,11 +2,14 @@
 
 Running every miner's LLM agent on every task every round would cost validators more than
 the subnet earns. Instead:
-  * an agent is identified by the sha256 of its code; unchanged code is not re-run;
-  * each round, the reigning champion and up to MAX_CHALLENGERS new agents run on the same
-    fresh tasks;
-  * a challenger takes the crown only if it beats the champion by MARGIN on those tasks
-    (the OpenRoboto/SOMA rule: the next base must beat the current one);
+  * an agent is identified by the sha256 of its code; unchanged code is not re-run, except for
+    the two agents the crown is between;
+  * each round, the reigning champion, the runner-up and up to MAX_CHALLENGERS new agents run on
+    the same fresh tasks;
+  * a challenger takes the crown only if it beats the champion by MARGIN (the OpenRoboto/SOMA
+    rule: the next base must beat the current one), on the mean of every round the two have
+    shared. LLM agents answer differently from run to run, so one round can crown the weaker one
+    on one validator; the rematch corrects that, and the mean keeps a lucky round from undoing it;
   * a challenger must also not fall behind the champion on any error class (tail gate), so it
     cannot win by trading whole-column errors for easy single-cell ones;
   * a champion that no longer beats the free linter on fresh tasks loses the crown (no rent);
@@ -36,6 +39,7 @@ from .sandbox import run_agent
 from .score import TaskScore, class_margins, round_scores, score_findings
 
 MAX_CHALLENGERS = 8
+REMATCHES = 1            # already-evaluated agents re-run each round next to the champion
 MARGIN = 0.05            # challenger must score >= champion * (1 + MARGIN) + MIN_GAP
 MIN_GAP = 0.01
 CHAMPION_SHARE = 0.7
@@ -78,6 +82,9 @@ class ArenaState:
     round: int = 0
     tier: str = "standard"                            # task tier of the next round (tiers.py)
     tier_streak: int = 0                              # rounds in a row the champion saturated it
+    # head to head against the reigning champion, over every round both ran:
+    # sha -> {"n", "own": sum of scores, "champ": sum of scores, "own_cls", "champ_cls"}
+    record: dict = field(default_factory=dict)
 
     def save(self, path: str) -> None:
         with open(path, "w", encoding="utf8") as f:
@@ -160,12 +167,49 @@ def tail_ok(challenger: dict, champion: dict) -> tuple[bool, list[str]]:
     return not bad, bad
 
 
+def standing(evaluated: dict, current: dict[int, str], rnd: int) -> dict[int, float]:
+    """Each agent's latest score for its current code, decayed by the rounds since it ran."""
+    return {rec["uid"]: rec["score"] * DECAY ** (rnd - rec.get("round", rnd))
+            for sha, rec in evaluated.items() if rec["uid"] != BURN_UID and current.get(rec["uid"]) == sha}
+
+
+def runners_up(state: ArenaState, current: dict[int, str], n: int = REMATCHES) -> list[int]:
+    """The best standing agents other than the champion: they get a rematch this round."""
+    known = standing(state.evaluated, current, state.round)
+    rivals = [u for u, s in known.items() if s > 0 and current[u] != state.champion_sha]
+    return sorted(rivals, key=lambda u: (-known[u], state.evaluated[current[u]]["block"], u))[:n]
+
+
+def _add_round(rec: dict | None, own: float, champ: float, own_cls: dict, champ_cls: dict) -> dict:
+    """A head-to-head record with one more shared round in it."""
+    rec = rec or {"n": 0, "own": 0.0, "champ": 0.0, "own_cls": {}, "champ_cls": {}}
+
+    def add(acc, cls):
+        out = {c: list(v) for c, v in acc.items()}
+        for c, (m, n) in cls.items():
+            s, k = out.get(c, (0.0, 0))
+            out[c] = [s + m * n, k + n]
+        return out
+    return {"n": rec["n"] + 1, "own": rec["own"] + own, "champ": rec["champ"] + champ,
+            "own_cls": add(rec["own_cls"], own_cls), "champ_cls": add(rec["champ_cls"], champ_cls)}
+
+
+def _swap(rec: dict) -> dict:
+    """The same record seen from the other side, for when the crown changes hands."""
+    return {"n": rec["n"], "own": rec["champ"], "champ": rec["own"],
+            "own_cls": rec["champ_cls"], "champ_cls": rec["own_cls"]}
+
+
+def _means(cls: dict) -> dict:
+    return {c: [s / n, n] for c, (s, n) in cls.items() if n}
+
+
 def settle(state: ArenaState, current: dict[int, str], lineup: list[dict],
            scores: dict[int, float], by_class: dict[int, dict]) -> tuple[ArenaState, dict[int, float], dict]:
     """Decide the crown and the weights from one round's scores. Pure and deterministic.
 
     current:  uid -> code sha256 of every eligible (non-copy) agent this round
-    lineup:   [{"uid", "sha256", "commit_block", "role": "champion" | "challenger"}] that ran
+    lineup:   [{"uid", "sha256", "commit_block", "role": "champion" | "rematch" | "challenger"}] that ran
     scores:   uid -> round score (margin over the linter, >= 0)
     by_class: uid -> {error class: [mean margin, n tasks]}
     """
@@ -184,34 +228,52 @@ def settle(state: ArenaState, current: dict[int, str], lineup: list[dict],
         lost, champ = True, None
         reasons["champion"] = "no longer beats the linter on fresh tasks: crown vacated"
     dethroned = False
-    challengers = sorted((a for a in lineup if a["role"] == "challenger"),
-                         key=lambda a: (-scores.get(a["uid"], 0.0), a["commit_block"], a["uid"]))
+    rivals = [a for a in lineup if a["role"] != "champion"]
+    record = {}
+    if champ is not None:
+        # judge each rival on the mean of all the rounds it shared with this champion
+        old = state.record if state.champion_sha == champ["sha256"] else {}
+        record = {sha: r for sha, r in old.items() if sha in current.values()}
+        for a in rivals:
+            record[a["sha256"]] = _add_round(record.get(a["sha256"]), scores.get(a["uid"], 0.0), champ_score,
+                                             by_class.get(a["uid"], {}), by_class.get(champ["uid"], {}))
+
+    def lead(a):
+        r = record.get(a["sha256"])
+        return (r["own"] - r["champ"]) / r["n"] if r else scores.get(a["uid"], 0.0)
+
+    challengers = sorted(rivals, key=lambda a: (-lead(a), a["commit_block"], a["uid"]))
     for a in challengers:
-        s = scores.get(a["uid"], 0.0)
+        r = record.get(a["sha256"])
+        s = r["own"] / r["n"] if r else scores.get(a["uid"], 0.0)
         if s <= 0:
             reasons[a["uid"]] = "does not beat the linter"
             continue
         if champ is not None:
-            need = champ_score * (1 + MARGIN) + MIN_GAP
+            need = r["champ"] / r["n"] * (1 + MARGIN) + MIN_GAP
             if s < need:
-                reasons[a["uid"]] = f"score {s:.4f} below the {need:.4f} needed to dethrone"
+                reasons[a["uid"]] = (f"score {s:.4f} below the {need:.4f} needed to dethrone"
+                                     + (f" (mean of {r['n']} shared rounds)" if r["n"] > 1 else ""))
                 continue
-            ok, bad = tail_ok(by_class.get(a["uid"], {}), by_class.get(champ["uid"], {}))
+            ok, bad = tail_ok(_means(r["own_cls"]), _means(r["champ_cls"]))
             if not ok:
                 reasons[a["uid"]] = "tail gate: behind the champion on " + ", ".join(bad)
                 continue
         new.champion_uid, new.champion_sha, dethroned = a["uid"], a["sha256"], True
         reasons[a["uid"]] = "takes the crown"
+        # the new champion starts from its shared rounds with the old one, and from this round
+        # against everybody else that just ran
+        record = {champ["sha256"]: _swap(r)} if champ is not None else {}
+        for b in rivals:
+            if b is not a:
+                record[b["sha256"]] = _add_round(None, scores.get(b["uid"], 0.0), scores.get(a["uid"], 0.0),
+                                                 by_class.get(b["uid"], {}), by_class.get(a["uid"], {}))
         break
     if new.champion_uid is not None and current.get(new.champion_uid) != new.champion_sha:
         new.champion_uid = new.champion_sha = None
+    new.record = record if new.champion_uid is not None else {}
 
-    # standing credit: the latest score of each agent's current code, decayed by age
-    known = {}
-    for sha, rec in new.evaluated.items():
-        u = rec["uid"]
-        if u != BURN_UID and current.get(u) == sha:
-            known[u] = rec["score"] * DECAY ** (rnd - rec.get("round", rnd))
+    known = standing(new.evaluated, current, rnd)
     top = known.get(new.champion_uid, 0.0) if new.champion_uid is not None else max(known.values(), default=0.0)
     paid = min(1.0, max(0.0, top) / QUALITY_TARGET)
     weights: dict[int, float] = {}
@@ -240,9 +302,11 @@ def run_round(state: ArenaState, agents: list[Agent], tasks, k: int = 5,
     champion = by_uid.get(state.champion_uid) if state.champion_uid is not None else None
     if champion and champion.sha256 != state.champion_sha:
         champion = None                                   # the champion changed its code: it must re-qualify
+    current = {a.uid: a.sha256 for a in kept}
+    rematch = [by_uid[u] for u in runners_up(state, current)]
     fresh = [a for a in kept if a.sha256 not in state.evaluated and (champion is None or a.uid != champion.uid)]
     challengers = sorted(fresh, key=lambda a: (a.commit_block, a.uid))[:MAX_CHALLENGERS]
-    lineup = ([champion] if champion else []) + challengers
+    lineup = ([champion] if champion else []) + rematch + challengers
     per = evaluate({str(a.uid): a.path for a in lineup}, tasks, k=k, proxy=proxy,
                    progress=progress) if lineup else {"linter": []}
     floor = per.pop("linter")
@@ -250,8 +314,7 @@ def run_round(state: ArenaState, agents: list[Agent], tasks, k: int = 5,
     scores = {int(u): s for u, s in round_scores(per, floor).items()} if per else {}
     by_class = {int(u): class_margins(ss, floor, classes) for u, ss in per.items()}
     meta = [{"uid": a.uid, "sha256": a.sha256, "commit_block": a.commit_block,
-             "role": "champion" if champion is not None and a is champion else "challenger"} for a in lineup]
-    current = {a.uid: a.sha256 for a in kept}
+             "role": "champion" if a is champion else "rematch" if a in rematch else "challenger"} for a in lineup]
     new, weights, decision = settle(state, current, meta, scores, by_class)
     report = {"scores": scores, "champion": new.champion_uid, "dethroned": decision["dethroned"],
               "decision": decision, "copies": copies, "ran": [a.uid for a in lineup],

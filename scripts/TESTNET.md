@@ -199,7 +199,7 @@ shared.
 python -m neurons.validator --wallet validators --hotkey v1 --netuid $NETUID --network test --once --dry-run   # rehearsal
 for h in v1 v2 v3; do
   nohup python -m neurons.validator --wallet validators --hotkey $h --netuid $NETUID --network test \
-    --tasks 8 --interval-blocks 360 --state state/arena_${NETUID}_$h.json --log logs/validator_$h.jsonl \
+    --tasks 12 --interval-blocks 360 --state state/arena_${NETUID}_$h.json --log logs/validator_$h.jsonl \
     --receipts receipts/$h \
     > logs/validator_$h.out 2>&1 &
 done

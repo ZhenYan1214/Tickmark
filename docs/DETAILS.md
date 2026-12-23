@@ -7,7 +7,7 @@ verify. Tickmark is a Bittensor subnet where miners compete to find, and provabl
 planted in real financial models: mutation testing for spreadsheets. They are paid only for what a free linter can't catch,
 in proportion to how much money the error moves.
 
-> Status: mechanism and product run end to end (60 tests), including on a local Subtensor chain
+> Status: mechanism and product run end to end (63 tests), including on a local Subtensor chain
 > ([proof/localnet](../proof/localnet/README.md)). Testnet: live as NetUID 751; first round 2026-12-23.
 
 ## See it in 30 seconds: the London Whale
@@ -55,9 +55,9 @@ line, and give a fix that makes the model behave correctly under any assumptions
    sandbox on one file at a time, so an agent never sees a mutant next to its twin. Its
    only network is an LLM proxy with a one-time token and a 12k-token budget: the
    validator's API key never enters the sandbox.
-7. **Champion–challenger.** Unchanged code is never re-run. Each round the champion and up
-   to 8 new agents face the same fresh tasks; a challenger takes the crown only by beating
-   the champion by 5% + 0.01 **and** without falling behind it on any error class. Renamed
+7. **Champion–challenger.** Each round the champion, the runner-up and up to 8 new agents
+   face the same fresh tasks; other unchanged code is not re-run. A challenger takes the crown only
+   by beating the champion by 5% + 0.01, on the mean of the rounds they shared, **and** without falling behind it on any error class. Renamed
    copies are caught (earliest commit wins). Validator LLM cost, measured with Claude Opus 5.5: about $0.023 per agent run, about $5 for a full 12-task round with 9 agents.
 8. **Only skill above the free linter is paid; the rest is burned.** The champion's margin
    over the linter decides how much emission is released (full at 0.5); the remainder goes
