@@ -1,0 +1,706 @@
+{
+ "version": 1,
+ "netuid": 751,
+ "round_block": 8724240,
+ "block_hash": "0x2fc9479037d949f1f4df1d7a323416d229566bbb7874156630d03f986609922f",
+ "answer_digest": "00eee35abaa620246956ce641239d7721b3ea958380c077c6b8215d7df4bbf43",
+ "answer_nonce": "3028654d74588b02c5100504584e3c15",
+ "answer_commitment": "tm-answers:8724240:00eee35abaa620246956ce641239d7721b3ea958380c077c6b8215d7df4bbf43",
+ "answer_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x8b12e043f9272956653235b40068a45d6f95f31bc6442eec56481c76768b78b2",
+  "extrinsic_id": "8724423-0006",
+  "explorer_url": null,
+  "error_code": null
+ },
+ "answer_key": [
+  {
+   "id": "t0",
+   "op": "wrong_row",
+   "cells": [
+    "Assumptions!AN7"
+   ],
+   "impact": 0.039573458,
+   "mutant_sha256": "b7b72e12d5801d978eb67c1df090f489002c7a12567a1f37ee21582f702a7330",
+   "clean_sha256": "62fa641ac8504af8ccde48873161755bd21e32f2ce55b0964ec8c22cb5ca752a"
+  },
+  {
+   "id": "t1",
+   "op": "filled_shift_reference",
+   "cells": [
+    "Base Case!D12",
+    "Base Case!E12",
+    "Base Case!F12",
+    "Base Case!G12",
+    "Base Case!H12",
+    "Base Case!I12",
+    "Base Case!J12",
+    "Base Case!K12",
+    "Base Case!L12",
+    "Base Case!M12",
+    "Base Case!N12",
+    "Base Case!O12",
+    "Base Case!P12",
+    "Base Case!Q12",
+    "Base Case!R12",
+    "Base Case!S12",
+    "Base Case!T12",
+    "Base Case!U12",
+    "Base Case!V12",
+    "Base Case!W12",
+    "Base Case!X12",
+    "Base Case!Y12",
+    "Base Case!Z12",
+    "Base Case!AA12"
+   ],
+   "impact": 0.001139772,
+   "mutant_sha256": "6a269534040dd8e88b1f4e01f773d241247b7defdeb7b892f439982d82453eac",
+   "clean_sha256": "4c52b1c1ebaad91ce446105a6fd6ec8c6bbef747ad102f6a32d68e76b4688255"
+  },
+  {
+   "id": "t2",
+   "op": "filled_omit_term",
+   "cells": [
+    "Forecast!E31",
+    "Forecast!F31",
+    "Forecast!G31",
+    "Forecast!H31",
+    "Forecast!I31",
+    "Forecast!J31",
+    "Forecast!K31",
+    "Forecast!L31",
+    "Forecast!M31",
+    "Forecast!N31",
+    "Forecast!O31",
+    "Forecast!P31",
+    "Forecast!Q31",
+    "Forecast!R31",
+    "Forecast!S31",
+    "Forecast!T31",
+    "Forecast!U31",
+    "Forecast!V31",
+    "Forecast!W31",
+    "Forecast!X31",
+    "Forecast!Y31",
+    "Forecast!Z31",
+    "Forecast!AA31",
+    "Forecast!AB31"
+   ],
+   "impact": 0.050465842,
+   "mutant_sha256": "05831fa9f404435c4695c80feda1bbc6d76421a2b599356f907003be7822ca82",
+   "clean_sha256": "b015a757aca9c2df0d4f87c60a65c70d84eec5646b4082dd2404c49ba8952130"
+  },
+  {
+   "id": "t3",
+   "op": "filled_omit_term",
+   "cells": [
+    "Forecast!D38",
+    "Forecast!E38",
+    "Forecast!F38",
+    "Forecast!G38",
+    "Forecast!H38",
+    "Forecast!I38",
+    "Forecast!J38",
+    "Forecast!K38",
+    "Forecast!L38",
+    "Forecast!M38",
+    "Forecast!N38",
+    "Forecast!O38",
+    "Forecast!P38",
+    "Forecast!Q38",
+    "Forecast!R38",
+    "Forecast!S38",
+    "Forecast!T38",
+    "Forecast!U38",
+    "Forecast!V38",
+    "Forecast!W38",
+    "Forecast!X38",
+    "Forecast!Y38",
+    "Forecast!Z38",
+    "Forecast!AA38"
+   ],
+   "impact": 0.038918187,
+   "mutant_sha256": "3a2141ae758d457727d5ba69c6b79e37e6cb4c8da3b778e0f7328d44984f95ee",
+   "clean_sha256": "4e2fc208bdc006379f7f136cf10b9c973a9821346759f33401d410994ce9f77f"
+  },
+  {
+   "id": "t4",
+   "op": "filled_shift_reference",
+   "cells": [
+    "FY Model!D38",
+    "FY Model!E38",
+    "FY Model!F38",
+    "FY Model!G38",
+    "FY Model!H38",
+    "FY Model!I38",
+    "FY Model!J38",
+    "FY Model!K38",
+    "FY Model!L38",
+    "FY Model!M38",
+    "FY Model!N38",
+    "FY Model!O38",
+    "FY Model!P38",
+    "FY Model!Q38",
+    "FY Model!R38",
+    "FY Model!S38",
+    "FY Model!T38",
+    "FY Model!U38",
+    "FY Model!V38",
+    "FY Model!W38",
+    "FY Model!X38",
+    "FY Model!Y38",
+    "FY Model!Z38",
+    "FY Model!AA38"
+   ],
+   "impact": 0.003434604,
+   "mutant_sha256": "57971022109c7841a3d1eb4b8a5b7fc44b42eb51453bca28849f556d0d652193",
+   "clean_sha256": "9f56ba914afb0d79e73750832ac000a5fe0e8234f5a715c589a965a8c3d558f9"
+  },
+  {
+   "id": "t5",
+   "op": "filled_wrong_driver",
+   "cells": [
+    "Analysis!F11",
+    "Analysis!G11",
+    "Analysis!H11",
+    "Analysis!I11",
+    "Analysis!J11",
+    "Analysis!K11",
+    "Analysis!L11",
+    "Analysis!M11",
+    "Analysis!N11",
+    "Analysis!O11",
+    "Analysis!P11",
+    "Analysis!Q11",
+    "Analysis!R11",
+    "Analysis!S11",
+    "Analysis!T11",
+    "Analysis!U11",
+    "Analysis!V11",
+    "Analysis!W11",
+    "Analysis!X11",
+    "Analysis!Y11",
+    "Analysis!Z11",
+    "Analysis!AA11",
+    "Analysis!AB11",
+    "Analysis!AC11",
+    "Analysis!AD11",
+    "Analysis!AE11",
+    "Analysis!AF11",
+    "Analysis!AG11",
+    "Analysis!AH11",
+    "Analysis!AI11",
+    "Analysis!AJ11",
+    "Analysis!AK11",
+    "Analysis!AL11",
+    "Analysis!AM11",
+    "Analysis!AN11",
+    "Analysis!AO11"
+   ],
+   "impact": 0.011946101,
+   "mutant_sha256": "fa2be19e54246889d79a9157a8f7324891ab6ba9596fbcad1110ed10a381bc3b",
+   "clean_sha256": "a515dbeab9c4dd6668c2d2666019d0d91160e9f5b3c6ecb5895d38419a848e81"
+  },
+  {
+   "id": "t6",
+   "op": "wrong_row",
+   "cells": [
+    "Output!G25"
+   ],
+   "impact": 0.118103206,
+   "mutant_sha256": "913f8da8f8195147d2ba753b22f820ab6a30c387d52baef670324a8c98f953a1",
+   "clean_sha256": "a89ae27cfc12c71a100bedd8093f23f4e3bb2a7d26c5d5ae6df1184bd381e8a9"
+  },
+  {
+   "id": "t7",
+   "op": "wrong_driver",
+   "cells": [
+    "Drivers!N17"
+   ],
+   "impact": 0.011905883,
+   "mutant_sha256": "14a58c8d294758a36a465a4d6294681ebdbb786aa2247c87b18137a7c2d2d839",
+   "clean_sha256": "c5961552646349a1b43138abe4caaab0fae3488ac7adcff968d48992921b911e"
+  },
+  {
+   "id": "t8",
+   "op": "filled_wrong_row",
+   "cells": [
+    "Analysis!E22",
+    "Analysis!F22",
+    "Analysis!G22",
+    "Analysis!H22",
+    "Analysis!I22",
+    "Analysis!J22",
+    "Analysis!K22",
+    "Analysis!L22",
+    "Analysis!M22",
+    "Analysis!N22",
+    "Analysis!O22",
+    "Analysis!P22",
+    "Analysis!Q22",
+    "Analysis!R22",
+    "Analysis!S22",
+    "Analysis!T22",
+    "Analysis!U22",
+    "Analysis!V22",
+    "Analysis!W22",
+    "Analysis!X22",
+    "Analysis!Y22",
+    "Analysis!Z22",
+    "Analysis!AA22",
+    "Analysis!AB22"
+   ],
+   "impact": 0.014269067,
+   "mutant_sha256": "dfe1edead3cb4da68f7f1e47a94ee824413ce239b787bc774a252e1c43eb9457",
+   "clean_sha256": "b4c9017c95345567ccf3f0a5d4e049c56ae04a1c9a4ee9c9050b236bfe140f0f"
+  },
+  {
+   "id": "t9",
+   "op": "omit_term",
+   "cells": [
+    "FY Model!AB24"
+   ],
+   "impact": 0.000834867,
+   "mutant_sha256": "22aab5523013bd873a1a2918679e5a9dadce83938f0bbc90f2aa608115594b09",
+   "clean_sha256": "115a8930a023cef88c7c4b8ac35907f18dce295b7ab8f86f8810c7833d48c510"
+  },
+  {
+   "id": "t10",
+   "op": "filled_wrong_row",
+   "cells": [
+    "Drivers!E14",
+    "Drivers!F14",
+    "Drivers!G14",
+    "Drivers!H14",
+    "Drivers!I14",
+    "Drivers!J14",
+    "Drivers!K14",
+    "Drivers!L14",
+    "Drivers!M14",
+    "Drivers!N14",
+    "Drivers!O14",
+    "Drivers!P14",
+    "Drivers!Q14",
+    "Drivers!R14",
+    "Drivers!S14",
+    "Drivers!T14",
+    "Drivers!U14",
+    "Drivers!V14",
+    "Drivers!W14",
+    "Drivers!X14",
+    "Drivers!Y14",
+    "Drivers!Z14",
+    "Drivers!AA14",
+    "Drivers!AB14",
+    "Drivers!AC14",
+    "Drivers!AD14",
+    "Drivers!AE14",
+    "Drivers!AF14",
+    "Drivers!AG14",
+    "Drivers!AH14",
+    "Drivers!AI14",
+    "Drivers!AJ14",
+    "Drivers!AK14",
+    "Drivers!AL14",
+    "Drivers!AM14",
+    "Drivers!AN14"
+   ],
+   "impact": 0.334072419,
+   "mutant_sha256": "3dd971e7e5c95dd65b8466c53fe0529d0a4372be214ff1719009afe80c8e7252",
+   "clean_sha256": "d755d6c4b2d9fa125a9faf9944f0a44eb3eaf1bec39940a878a51405be8c7a2d"
+  },
+  {
+   "id": "t11",
+   "op": "drop_annualization",
+   "cells": [
+    "Sheet A!O26"
+   ],
+   "impact": 0.006254926,
+   "mutant_sha256": "08b29e55f77135442a7cbca4bd7d550b8378201f477ab30445e244d895b1e710",
+   "clean_sha256": "6970201b5c5c621540fe7c26aa2d13c95dbd6e8ee6a46c665a45d0d24dba080c"
+  }
+ ],
+ "classes": [
+  "other",
+  "filled",
+  "filled",
+  "filled",
+  "filled",
+  "filled",
+  "other",
+  "other",
+  "filled",
+  "other",
+  "filled",
+  "other"
+ ],
+ "state_before": {
+  "champion_uid": 3,
+  "champion_sha": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+  "evaluated": {
+   "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6": {
+    "uid": 3,
+    "score": 0.9125799089192537,
+    "block": 8721974,
+    "round": 3
+   },
+   "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0": {
+    "uid": 4,
+    "score": 0.9125799089192537,
+    "block": 8721977,
+    "round": 3
+   },
+   "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a": {
+    "uid": 5,
+    "score": 0.41721614729138995,
+    "block": 8721980,
+    "round": 1
+   },
+   "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057": {
+    "uid": 6,
+    "score": 0.0,
+    "block": 8721983,
+    "round": 1
+   },
+   "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce": {
+    "uid": 7,
+    "score": 0.0,
+    "block": 8721986,
+    "round": 1
+   },
+   "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf": {
+    "uid": 8,
+    "score": 0.0,
+    "block": 8721989,
+    "round": 1
+   },
+   "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53": {
+    "uid": 9,
+    "score": 0.0,
+    "block": 8721992,
+    "round": 1
+   },
+   "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796": {
+    "uid": 10,
+    "score": 0.0,
+    "block": 8721995,
+    "round": 1
+   },
+   "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11": {
+    "uid": 11,
+    "score": 0.04684343434343435,
+    "block": 8721998,
+    "round": 2
+   }
+  },
+  "round": 3,
+  "tier": "hard",
+  "tier_streak": 0,
+  "record": {
+   "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0": {
+    "n": 2,
+    "own": 1.7449808939225,
+    "champ": 1.8292465755859202,
+    "own_cls": {
+     "filled": [
+      7.0,
+      8
+     ],
+     "input": [
+      5.988811820038957,
+      8
+     ],
+     "reference": [
+      4.0,
+      4
+     ],
+     "logic": [
+      4.0,
+      4
+     ]
+    },
+    "champ_cls": {
+     "filled": [
+      7.0,
+      8
+     ],
+     "input": [
+      7.0,
+      8
+     ],
+     "reference": [
+      4.0,
+      4
+     ],
+     "logic": [
+      4.0,
+      4
+     ]
+    }
+   },
+   "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11": {
+    "n": 1,
+    "own": 0.04684343434343435,
+    "champ": 0.9166666666666666,
+    "own_cls": {
+     "filled": [
+      0.2660427807486631,
+      5
+     ],
+     "input": [
+      0.0,
+      4
+     ],
+     "reference": [
+      0.296078431372549,
+      2
+     ],
+     "logic": [
+      0.0,
+      1
+     ]
+    },
+    "champ_cls": {
+     "filled": [
+      5.0,
+      5
+     ],
+     "input": [
+      3.0,
+      4
+     ],
+     "reference": [
+      2.0,
+      2
+     ],
+     "logic": [
+      1.0,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "lineup": [
+  {
+   "uid": 3,
+   "sha256": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+   "commit_block": 8721974,
+   "role": "champion"
+  },
+  {
+   "uid": 4,
+   "sha256": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+   "commit_block": 8721977,
+   "role": "rematch"
+  }
+ ],
+ "current": {
+  "3": "5c749480e8b46725d4aa70a663cc5c357d606cb1848595f142346b49294c3fb6",
+  "4": "42e85496ab70abf43bd2c9693d9e89c78647598905c62e14f6f25d2184df48a0",
+  "5": "f1331baa5a0d712abaa4f9f7cea5c063ca489b54a0b2b258cb115bffc5ccd45a",
+  "6": "debd265403e9e5bd39fc18f77c25e11a29d17a0c24c5d11620c2a8bb03c00057",
+  "7": "ef4248372ed006cab3d27ac2154e2c242ea65d36819b5215262e6cb330b863ce",
+  "8": "b71038dc22156cd25d53d4bb758613627276cdceebc4d4f1b3eec6bb414e63cf",
+  "9": "bd8a595edfc80f8e2707e91eb72b9442c26cdc87a2a09c029996f4d5797aeb53",
+  "10": "092b2053caa6e9ec64f24386c24db5e687fd8fd87b60a5b646f6a90c9ccb2796",
+  "11": "026321ac6c88ed71f862d9a40e916fb1060adce13bff61b81f9f552963349c11"
+ },
+ "per_task": {
+  "linter": [
+   [
+    0.0,
+    0.843601865131951
+   ],
+   [
+    0.0,
+    0.2670965786663416
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.8337727986300928
+   ],
+   [
+    0.0,
+    0.30151905392298933
+   ],
+   [
+    0.0,
+    0.4291915081973434
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.42858823886216024
+   ],
+   [
+    0.0,
+    0.4640360041515019
+   ],
+   [
+    0.0,
+    0.26252299974136495
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.3438238830902698
+   ]
+  ],
+  "3": [
+   [
+    1.0,
+    0.843601865131951
+   ],
+   [
+    1.0,
+    0.2670965786663416
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.8337727986300928
+   ],
+   [
+    0.0,
+    0.30151905392298933
+   ],
+   [
+    1.0,
+    0.4291915081973434
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.42858823886216024
+   ],
+   [
+    1.0,
+    0.4640360041515019
+   ],
+   [
+    1.0,
+    0.26252299974136495
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.3438238830902698
+   ]
+  ],
+  "4": [
+   [
+    0.0,
+    0.843601865131951
+   ],
+   [
+    0.0,
+    0.2670965786663416
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.8337727986300928
+   ],
+   [
+    0.0,
+    0.30151905392298933
+   ],
+   [
+    0.0,
+    0.4291915081973434
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.42858823886216024
+   ],
+   [
+    0.0,
+    0.4640360041515019
+   ],
+   [
+    0.0,
+    0.26252299974136495
+   ],
+   [
+    0.0,
+    1.0
+   ],
+   [
+    0.0,
+    0.3438238830902698
+   ]
+  ]
+ },
+ "decision": {
+  "round": 4,
+  "champion": 3,
+  "dethroned": false,
+  "champion_lost": false,
+  "paid_share": 1.0,
+  "burned_share": 0.0,
+  "reasons": {
+   "4": "score 0.5817 below the 0.9855 needed to dethrone (mean of 3 shared rounds)"
+  }
+ },
+ "uids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "weights": {
+  "3": 0.7000000000000001,
+  "5": 0.29953548906580607,
+  "11": 0.000464510934194018
+ },
+ "weights_u16": {
+  "3": 65535,
+  "5": 28043,
+  "11": 43
+ },
+ "weights_tx": {
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x697de221e92df9ea203aba887e85349dacd1f06b73ec1d07f9500d45dc1a7b02",
+  "extrinsic_id": "8724474-0008",
+  "explorer_url": null,
+  "error_code": null
+ }
+}

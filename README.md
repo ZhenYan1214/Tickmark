@@ -100,6 +100,7 @@ For every rule, see [scoring](docs/DETAILS.md#scoring-no-llm-in-the-loop-so-it-c
 | Question | Answer | Check it |
 |---|---|---|
 | Does it work on a real chain? | On a local Subtensor node with 1 validator, 2 honest miners and 4 cheating miners, the weights read back from the chain equal the round receipt exactly. The next epoch paid the honest miners **0.70 / 0.30** and **every cheater 0** | [Local chain run](proof/localnet/README.md) · `python scripts/localnet_e2e.py` |
+| Does it run on testnet? | NetUID 751, four live rounds on 2026-12-23 with 3 validators and 10 miners (not every validator completed every round). At block 8727972 the chain paid the reference agent 70.5% of miner incentive and a rules-only agent 29.5%; every cheater got 0 | [Snapshots](proof/testnet) · [receipts](receipts) · `python -m tickmark verify receipts/v1/round_8724240.json` |
 | Can a validator fake a round? | Both on-chain rounds pass `tickmark verify`. The answer key matches the hash committed before the round, and the crown and u16 weights recompute exactly | `python -m tickmark verify proof/localnet/receipts/v1/round_3360.json` |
 | What is each defence worth? | 1,200 sandboxed runs, with one defence off at a time. When only cheaters compete, the full mechanism pays them **12%** and burns the rest. Without the burn they take 100%; without disguise, 42%; without the copy guard, 37% | [Ablation](docs/ABLATION.md) · `python sim/ablation.py` |
 | Does it find real errors? | With an LLM, yes. On 26 real errors from Enron's spreadsheets, Claude-based agents rank the fault first in **12–13 of 26**; the free linter does in 4. Rule-based agents alone are no better than the linter |  [Scorecard](docs/DETAILS.md#real-error-scorecard-enron-errors-corpus) · `python sim/real_errors.py` |
@@ -145,12 +146,16 @@ Subtensor chain in Docker.
 
 **Status and limits**
 
-- Live on the Bittensor testnet as NetUID 751: 3 validators, 10 miners, three rounds on 2026-12-23. After two of
-  them the chain paid the reference agent 69.2% of miner incentive, a single Claude call 25.8% and a rules-only
-  agent 5.0%; the free linter, five attacks and a copied agent got 0. Every [receipt](receipts) passes
-  `tickmark verify`. In round one a validator crowned the weaker agent, so the crown now goes through
-  [rematches](docs/DESIGN.md#championchallenger-tickmarkarenapy); by round three all three validators agreed.
-  All neurons are ours so far: no outside miner or validator has joined.
+- Live on the Bittensor testnet as NetUID 751: 3 validators, 10 miners, four rounds, all on 2026-12-23 with
+  Claude Haiku 5.5. The 10 published [receipts](receipts) all pass `tickmark verify`. In round one a validator
+  crowned the weaker agent, so the crown now goes through
+  [rematches](docs/DESIGN.md#championchallenger-tickmarkarenapy); in round three all three validators agreed.
+  All neurons are ours so far: no outside miner or validator has joined, and rounds do not run around the clock.
+- Round four was the first on the hard tier. The reference agent fully solved 11 of 12 tasks on both validators
+  that finished it (0.862 and 0.958); the single Claude call scored 0. It also exposed two open problems: a score
+  earned on an easier tier keeps paying after the tier goes up (the rules-only agent went from 5.0% to 29.5% of
+  incentive without running again), and two validators with the same seed got 3 different tasks out of 12
+  ([round 4](docs/DESIGN.md#round-4-the-first-hard-tier-round)).
 - On our synthetic tasks a single Claude call already scores 0.87–0.89; our Claude-first
   reference agent scores 0.91, ahead but within noise. The tasks need a harder tier before the
   competition can show it beats a single call

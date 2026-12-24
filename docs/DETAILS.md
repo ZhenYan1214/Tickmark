@@ -8,7 +8,8 @@ planted in real financial models: mutation testing for spreadsheets. They are pa
 in proportion to how much money the error moves.
 
 > Status: mechanism and product run end to end (63 tests), including on a local Subtensor chain
-> ([proof/localnet](../proof/localnet/README.md)). Testnet: live as NetUID 751; first round 2026-12-23.
+> ([proof/localnet](../proof/localnet/README.md)). Testnet: live as NetUID 751; four rounds on 2026-12-23
+> ([what they showed](DESIGN.md#round-4-the-first-hard-tier-round)).
 
 ## See it in 30 seconds: the London Whale
 

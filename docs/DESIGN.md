@@ -238,7 +238,8 @@ aggregates are published.
   Excel or LibreOffice needed by validators.
 - Recalculating a model takes 0.1–1.5 s. Proof-of-Fix runs 20 scenarios on one compiled
   model.
-- Deterministic: tasks derive from a seed; the same seed gives the same round.
+- Seeded: tasks derive from a seed. The same seed should give the same round, but live round 4 showed
+  that on the hard tier it does not always ([below](#round-4-the-first-hard-tier-round)).
 - Tests (`tests/`, 63 passing) assert the claims above: twins differ only at planted
   cells; the London Whale column error halves VaR and the linter misses it; a typed-in
   number fails Proof-of-Fix; flag-everything scores zero; an exact hit with a verified fix
@@ -288,6 +289,47 @@ aggregates are published.
     the linter, all five attacks and the copy. Snapshots: `proof/testnet/`.
   - Known gap: each validator climbs the difficulty ladder from its own history, so one that misses
     a round can sit a tier behind the others for a round.
+
+### Round 4: the first hard-tier round
+
+Block 8724240, 2026-12-23, 12 hard tasks, Claude Haiku 5.5, the validator's 12k-token budget.
+
+| | Owner's validator | v1 |
+|---|---|---|
+| Reference agent (UID 3) | 0.862, 11 of 12 fully solved | 0.958, 11 of 12 fully solved |
+| Single Claude call (UID 4) | 0, 0 of 12 | 0, 0 of 12 |
+| Weights sent | UID 3 0.70, UID 5 0.30 | UID 3 0.70, UID 5 0.2995, UID 11 0.0005 |
+| Answer digest / weights extrinsic | 8724318-0006 / 8724369-0008 | 8724423-0006 / 8724474-0008 |
+
+Miner incentive on chain at block 8727972: UID 3 70.5%, UID 5 (rules only) 29.5%, everyone else 0
+(`proof/testnet/metagraph_8727972.json`).
+
+**What went right.** The ladder moved up by itself, the reference agent held the crown, and both
+receipts pass `tickmark verify`.
+
+**What it exposed. Neither problem is fixed yet.**
+
+1. **Scores outlive their tier.** An agent that is neither champion nor runner-up is not run again;
+   it keeps its last score, decayed 3% a round. The rules-only agent earned 0.417 on easy tasks in
+   round 1. When the single Claude call dropped to 0 on the hard tier, that old score took almost
+   the whole challenger share, although the rules agent scores 0 on hard tasks in simulation. A
+   standing score should count only on the tier it was earned on.
+2. **The same seed gave different tasks.** Neither validator used a private salt, yet 3 of their 12
+   tasks differ (t9, t10, t11). The likely cause: the linter gate reads the linter's top five
+   warnings, and warnings of equal confidence come out in an order that changes with Python's hash
+   seed. We reproduced the changing order on hard-tier workbooks, but have not yet tested a fix.
+   Scores stay comparable, but nobody can rebuild such a round from its seed alone.
+
+**Gaps in the record.**
+
+- The owner's validator ran this round twice. The first attempt, on 12 standard tasks, finished
+  scoring but the chain refused its weights: they came 95 blocks after the last set, and the limit
+  is 100. The arena state had already been saved, so that attempt counts in the owner's history
+  (its receipt starts from round 3) and is what moved it to the hard tier. The retry is the round
+  in the receipt.
+- v2 stopped while making the tasks, so it has no round 4.
+- On 2026-12-24 the owner's validator started a round at block 8727120 and stopped after scoring 9
+  of 12 tasks. It set no weights and has no receipt.
 
 ## 3. Market relevance (15%)
 
@@ -352,7 +394,7 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 
 | Done | In progress | Roadmap |
 |---|---|---|
-| Generators, disguise with blank-line insertion, 10 operators, gates, Clean Twin, scoring, Proof-of-Fix, materiality, champion–challenger, Copy Guard, LLM proxy, private pool + salt, reference agent with self-check, audit CLI + HTML report, London Whale demo, attack agents, tests | Testnet run (local chain run done), LLM miner numbers (real and planted errors) | Subnet Service (Gamma, MCP), pinned champion releases with evidence packs, Excel add-in, LLM-generated model structures, multilingual workbooks |
+| Generators, disguise with blank-line insertion, 10 operators, gates, Clean Twin, scoring, Proof-of-Fix, materiality, champion–challenger, Copy Guard, LLM proxy, private pool + salt, reference agent with self-check, audit CLI + HTML report, London Whale demo, attack agents, tests | Fixes for the two problems [round 4](#round-4-the-first-hard-tier-round) exposed, live rounds on more days, outside miners | Subnet Service (Gamma, MCP), pinned champion releases with evidence packs, Excel add-in, LLM-generated model structures, multilingual workbooks |
 
 ## Mainnet blockers (honest list)
 
@@ -360,6 +402,8 @@ also published as a Gamma-paid Subnet Service and an MCP tool. Details in
 - Blank-line insertion and rescaling make cell-by-cell alignment with a public base
   workbook harder, not impossible (template diffing still hits 5 of 30 disguised tasks);
   the real defence is that mainnet base models come from private packs.
+- Standing scores carry over between difficulty tiers, and a seed does not always rebuild the same
+  hard-tier round ([round 4](#round-4-the-first-hard-tier-round)).
 - The sandbox is a subprocess locally; validators must run it in a container with no
   network except the LLM proxy.
 - Workbooks using functions the `formulas` library doesn't support are skipped.
